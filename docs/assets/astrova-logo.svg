@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="156" viewBox="0 0 760 156" role="img" aria-labelledby="title desc">
+  <title id="title">ASTROVA</title>
+  <desc id="desc">ASTROVA, A Universe of Discovery</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="80" cy="78" r="46" stroke="#7139C8" stroke-width="4"/>
+    <ellipse cx="80" cy="78" rx="67" ry="26" transform="rotate(-26 80 78)" stroke="#9569E8" stroke-width="4"/>
+    <circle cx="131" cy="48" r="7" fill="#7139C8" stroke="none"/>
+    <circle cx="80" cy="78" r="18" fill="#DCCBFF" stroke="#7139C8" stroke-width="3"/>
+  </g>
+  <text x="176" y="91" fill="#241443" font-family="Nunito, Arial, sans-serif" font-size="72" font-weight="900" letter-spacing="3">ASTROVA</text>
+  <text x="182" y="130" fill="#7139C8" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="5">A UNIVERSE OF DISCOVERY</text>
+</svg>

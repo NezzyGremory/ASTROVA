@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>ASTROVA | Ruang Belajar Sains</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --purple: #7139c8;
+      --secondary-purple: #9569e8;
+      --light-purple: #dccbff;
+      --deep-purple: #241443;
+      --ink: #25213a;
+      --white: #ffffff;
+      --surface: #f7f5fc;
+      --border: #dccbff;
+      --muted: #655e6f;
+      --content: 1120px;
+      --radius-large: 24px;
+      --radius-card: 16px;
+      --radius-control: 10px;
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--surface);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--surface); }
+    body { margin: 0; min-height: 100vh; font-size: 16px; line-height: 1.5; }
+    button { font: inherit; }
+    button:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 3px solid var(--purple);
+      outline-offset: 3px;
+    }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+    .app-shell[hidden] { display: none; }
+    .welcome-screen { min-height: 100vh; overflow-x: hidden; overflow-y: auto; background: var(--deep-purple); color: var(--white); }
+    .welcome-nav { position: relative; z-index: 2; min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px clamp(20px, 5vw, 72px); }
+    .welcome-brand { display: flex; align-items: center; gap: 12px; }
+    .welcome-brand .brand-mark { border-color: var(--white); color: var(--white); }
+    .welcome-brand .brand-line { color: var(--light-purple); }
+    .welcome-enter { min-height: 46px; padding: 9px 15px; border: 1px solid var(--light-purple); border-radius: 10px; color: var(--white); background: transparent; font-weight: 700; }
+    .welcome-enter:hover { background: var(--purple); }
+    .welcome-main { position: relative; z-index: 1; width: min(1280px, 100%); min-height: calc(100vh - 78px); margin: 0 auto; display: grid; grid-template-columns: minmax(300px, .78fr) minmax(0, 1.22fr); align-items: center; gap: 24px; padding: 30px clamp(20px, 5vw, 72px) 54px; }
+    .welcome-copy { position: relative; z-index: 1; max-width: 470px; padding: 22px 0; }
+    .welcome-kicker { margin: 0 0 15px; color: var(--light-purple); font-size: 14px; font-weight: 750; }
+    .welcome-copy h1 { margin: 0; max-width: 470px; font: 900 clamp(36px, 4.2vw, 56px)/1.05 "Nunito", "Segoe UI", sans-serif; letter-spacing: -.035em; }
+    .welcome-copy > p:not(.welcome-kicker):not(.welcome-note) { max-width: 430px; margin: 17px 0 23px; color: var(--white); font-size: 18px; }
+    .welcome-cta { min-height: 52px; padding: 11px 18px; border: 1px solid var(--white); border-radius: 10px; color: var(--deep-purple); background: var(--white); font-weight: 800; }
+    .welcome-cta:hover { color: var(--white); background: var(--purple); }
+    .welcome-note { margin: 15px 0 0; color: var(--light-purple); font-size: 13px; }
+    .welcome-showcase { position: relative; min-height: 500px; display: grid; place-items: center; overflow: hidden; }
+    .welcome-waves { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .desktop-phones { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 24px); }
+    .phone { flex: 0 0 auto; width: clamp(150px, 14vw, 188px); min-height: 344px; padding: 6px; border: 4px solid var(--light-purple); border-radius: 27px; color: var(--ink); background: var(--deep-purple); }
+    .phone-screen { min-height: 324px; padding: 18px 12px 14px; overflow: hidden; border-radius: 18px; color: var(--ink); background: var(--white); }
+    .phone-side { margin-top: 52px; }
+    .phone-main { width: clamp(170px, 16vw, 216px); min-height: 402px; }
+    .phone-main .phone-screen { min-height: 382px; padding: 20px 14px 16px; }
+    .phone-speaker { width: 38px; height: 5px; margin: 0 auto 14px; border-radius: 4px; background: var(--deep-purple); }
+    .phone-brand { color: var(--purple); font: 900 13px/1.2 "Nunito", "Segoe UI", sans-serif; }
+    .phone-screen h2 { margin: 10px 0 6px; font: 850 17px/1.12 "Nunito", "Segoe UI", sans-serif; }
+    .phone-main .phone-screen h2 { font-size: 21px; }
+    .phone-screen p { margin: 5px 0; color: #514a5d; font-size: 11px; line-height: 1.4; }
+    .phone-main .phone-screen p { font-size: 12px; }
+    .phone-sample-button { min-height: 28px; margin-top: 12px; display: grid; place-items: center; border-radius: 6px; color: var(--white); background: var(--purple); font-size: 10px; font-weight: 750; }
+    .phone-main .phone-sample-button { min-height: 34px; font-size: 11px; }
+    .phone-plant { width: 100%; height: 116px; margin-top: 14px; display: block; color: var(--purple); }
+    .phone-main .phone-plant { height: 144px; margin-top: 18px; }
+    .phone-world { margin-top: 12px; padding: 9px 7px; border: 1px solid var(--border); border-radius: 7px; }
+    .phone-world strong { display: block; color: var(--deep-purple); font: 800 12px/1.3 "Nunito", "Segoe UI", sans-serif; }
+    .phone-world span { display: block; color: #514a5d; font-size: 10px; }
+    .phone-progress { height: 7px; margin-top: 7px; border: 1px solid var(--border); border-radius: 5px; }
+    .phone-progress span { width: 42%; height: 100%; display: block; background: var(--purple); }
+    .mobile-phone-preview { display: none; }
+    .side-rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 18px 20px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--purple);
+      border-radius: 13px 13px 13px 5px;
+      color: var(--purple);
+      font: 900 17px/1 "Nunito", "Segoe UI", sans-serif;
+      letter-spacing: -1px;
+    }
+    .brand-name { font: 900 20px/1.1 "Nunito", "Segoe UI", sans-serif; letter-spacing: .01em; }
+    .brand-line { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .rail-label { margin: 42px 12px 12px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .nav-list { display: grid; gap: 8px; }
+    .nav-button {
+      min-height: 48px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      font-weight: 650;
+    }
+    .nav-button:hover { border-color: var(--border); }
+    .nav-button[aria-current="page"] { color: var(--purple); background: var(--surface); border-color: var(--border); }
+    .nav-button svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .rail-note { margin-top: auto; padding: 16px 12px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+
+    .main-area { min-width: 0; }
+    .topbar {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px clamp(20px, 4vw, 56px);
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-context { color: var(--muted); font-size: 14px; }
+    .profile-chip { display: flex; align-items: center; gap: 10px; }
+    .profile-letter {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--purple);
+      border-radius: 50%;
+      color: var(--purple);
+      background: var(--white);
+      font-weight: 800;
+    }
+    .profile-copy { display: grid; line-height: 1.3; }
+    .profile-copy strong { font-size: 14px; }
+    .profile-copy span { color: var(--muted); font-size: 12px; }
+    .content { width: min(var(--content), 100%); margin: 0 auto; padding: 36px clamp(20px, 4vw, 56px) 72px; }
+
+    .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 25px; }
+    .page-heading h1, .page-heading h2 { margin: 0; font: 850 32px/1.2 "Nunito", "Segoe UI", sans-serif; letter-spacing: -.025em; }
+    .page-heading p { max-width: 620px; margin: 8px 0 0; color: var(--muted); }
+    .demo-label { display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--purple); background: var(--white); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .view[hidden] { display: none; }
+
+    .quest-feature {
+      min-height: 286px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr);
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-large);
+    }
+    .quest-copy { padding: 31px 34px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+    .eyebrow { color: var(--purple); font-size: 14px; font-weight: 750; }
+    .quest-copy h2 { max-width: 500px; margin: 12px 0 8px; font: 850 clamp(27px, 3vw, 36px)/1.12 "Nunito", "Segoe UI", sans-serif; letter-spacing: -.03em; }
+    .quest-copy p { max-width: 490px; margin: 0 0 17px; color: var(--muted); }
+    .quest-step { margin: 0 0 20px; color: var(--ink); font-size: 14px; font-weight: 700; }
+    .primary-button, .secondary-button, .text-button {
+      min-height: 48px;
+      border-radius: var(--radius-control);
+      padding: 10px 18px;
+      font-weight: 750;
+    }
+    .primary-button { border: 1px solid var(--purple); color: var(--white); background: var(--purple); }
+    .primary-button:hover { background: var(--deep-purple); border-color: var(--deep-purple); }
+    .primary-button:disabled { color: #6f6878; background: var(--surface); border-color: var(--border); }
+    .secondary-button { border: 1px solid var(--purple); color: var(--purple); background: var(--white); }
+    .secondary-button:hover { background: var(--surface); }
+    .text-button { border: 1px solid transparent; color: var(--purple); background: transparent; padding-inline: 8px; }
+    .text-button:hover { text-decoration: underline; }
+    .quest-art { min-height: 286px; display: grid; place-items: center; padding: 22px; background: var(--surface); border-left: 1px solid var(--border); }
+    .plant-art { display: block; width: min(100%, 320px); height: auto; color: var(--purple); }
+    .art-caption { margin-top: -12px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    .home-lower { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 32px; align-items: start; }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+    .section-heading h2 { margin: 0; font: 800 22px/1.25 "Nunito", "Segoe UI", sans-serif; }
+    .section-heading span { color: var(--muted); font-size: 13px; }
+    .journey-panel { padding: 21px 22px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--white); }
+    .journey-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .journey-step { min-width: 0; border-top: 4px solid var(--border); padding-top: 10px; }
+    .journey-step.is-current { border-color: var(--purple); }
+    .journey-step strong { display: block; font: 800 16px/1.25 "Nunito", "Segoe UI", sans-serif; }
+    .journey-step span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .lab-shortcut { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0 0; border-top: 1px solid var(--border); }
+    .lab-shortcut h3 { margin: 0; font: 800 18px/1.3 "Nunito", "Segoe UI", sans-serif; }
+    .lab-shortcut p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+    .world-brief { padding: 4px 0; }
+    .world-feature { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 15px; align-items: center; padding: 13px 0; border-top: 1px solid var(--border); }
+    .world-mark { width: 62px; height: 62px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 15px; background: var(--white); color: var(--purple); }
+    .world-mark svg { width: 30px; height: 30px; }
+    .world-feature h3 { margin: 0; font: 800 17px/1.3 "Nunito", "Segoe UI", sans-serif; }
+    .world-feature p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+    .achievement-line { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+    .achievement-line strong { color: var(--ink); }
+
+    .world-list { display: grid; gap: 0; border-top: 1px solid var(--border); }
+    .world-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 17px 4px; border-bottom: 1px solid var(--border); background: transparent; }
+    .world-row h2 { margin: 0; font: 800 19px/1.3 "Nunito", "Segoe UI", sans-serif; }
+    .world-row p { margin: 4px 0 0; color: var(--muted); }
+    .world-row .secondary-button { white-space: nowrap; }
+    .world-row-preview .world-mark { background: var(--surface); }
+    .status-copy { color: var(--muted); font-size: 14px; font-weight: 650; text-align: right; }
+    .instruction-panel { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--white); }
+    .instruction-panel h2 { margin: 0 0 8px; font: 800 22px/1.25 "Nunito", "Segoe UI", sans-serif; }
+    .instruction-panel p { color: var(--muted); }
+    .choice-list { display: grid; gap: 10px; margin: 19px 0; }
+    .choice-button { min-height: 52px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); background: var(--white); text-align: left; }
+    .choice-button:hover { border-color: var(--purple); }
+    .choice-button[aria-pressed="true"] { border: 2px solid var(--purple); background: var(--surface); color: var(--purple); font-weight: 750; }
+    .stepper { display: flex; align-items: center; gap: 9px; margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .stepper strong { color: var(--purple); }
+    .step-divider { width: 25px; height: 1px; background: var(--border); }
+    .lab-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 24px; align-items: start; }
+    .lab-canvas { min-height: 330px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-large); background: var(--white); }
+    .lab-canvas svg { width: min(90%, 420px); height: auto; color: var(--purple); }
+    .lab-controls { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--white); }
+    .lab-controls h2 { margin: 0 0 6px; font: 800 22px/1.25 "Nunito", "Segoe UI", sans-serif; }
+    .lab-controls > p { margin: 0 0 18px; color: var(--muted); }
+    .light-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
+    .light-button { min-height: 48px; padding: 9px; border: 1px solid var(--border); border-radius: 9px; color: var(--ink); background: var(--white); font-weight: 700; }
+    .light-button[aria-pressed="true"] { color: var(--white); background: var(--purple); border-color: var(--purple); }
+    .observation { padding: 14px; border-left: 3px solid var(--purple); background: var(--surface); }
+    .observation strong { display: block; margin-bottom: 4px; }
+    .observation p { margin: 0; }
+    .science-note { margin: 14px 0 18px; color: var(--muted); font-size: 14px; }
+    .control-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .feedback-box { margin: 14px 0; padding: 13px 15px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .feedback-box[hidden] { display: none; }
+    .feedback-box strong { color: var(--purple); }
+    .result-question { margin-top: 24px; }
+    .completion-note { margin: 16px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .completion-note[hidden] { display: none; }
+    .completion-note strong { display: block; color: var(--purple); }
+    .empty-state { max-width: 560px; padding: 26px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--white); }
+    .empty-state h2 { margin: 0; font: 800 21px/1.3 "Nunito", "Segoe UI", sans-serif; }
+    .empty-state p { margin: 8px 0 18px; color: var(--muted); }
+    .profile-layout { max-width: 700px; }
+    .profile-list { margin: 18px 0 0; padding: 0; list-style: none; }
+    .profile-list li { display: flex; justify-content: space-between; gap: 20px; padding: 15px 0; border-top: 1px solid var(--border); }
+    .profile-list span { color: var(--muted); }
+    .bottom-nav { display: none; }
+    .status-live { min-height: 24px; margin-top: 12px; color: var(--purple); font-size: 14px; font-weight: 650; }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 190px minmax(0, 1fr); }
+      .side-rail { padding-inline: 12px; }
+      .content { padding-inline: 28px; }
+      .home-lower { grid-template-columns: 1fr; gap: 30px; }
+    }
+    @media (max-width: 1000px) {
+      .welcome-main { min-height: auto; grid-template-columns: 1fr; gap: 0; padding-top: 12px; }
+      .welcome-copy { max-width: 700px; padding-top: 12px; }
+      .welcome-showcase { min-height: 440px; }
+    }
+    @media (max-width: 680px) {
+      body { background: var(--white); }
+      .welcome-nav { min-height: 68px; padding: 10px 18px; }
+      .welcome-brand .brand-line { display: none; }
+      .welcome-enter { display: none; }
+      .welcome-main { min-height: calc(100vh - 68px); padding: 6px 18px 30px; }
+      .welcome-copy { padding: 18px 0 0; }
+      .welcome-kicker { margin-bottom: 10px; font-size: 13px; }
+      .welcome-copy h1 { font-size: clamp(34px, 10vw, 44px); }
+      .welcome-copy > p:not(.welcome-kicker):not(.welcome-note) { margin: 13px 0 17px; font-size: 16px; }
+      .welcome-cta { min-height: 48px; }
+      .welcome-showcase { min-height: 420px; margin: 0 -18px; }
+      .desktop-phones .phone-side { display: none; }
+      .desktop-phones { min-height: 400px; }
+      .desktop-phones .phone-main { width: min(240px, 68vw); min-height: 392px; margin: 0; }
+      .desktop-phones .phone-main .phone-screen { min-height: 372px; }
+      .app-shell { display: block; min-height: 100vh; }
+      .side-rail { display: none; }
+      .topbar { min-height: 68px; padding: 10px 18px; }
+      .topbar-context { font-size: 13px; }
+      .profile-copy { display: none; }
+      .profile-letter { width: 40px; height: 40px; }
+      .content { padding: 25px 18px 114px; }
+      .page-heading { align-items: flex-start; margin-bottom: 19px; }
+      .page-heading h1, .page-heading h2 { font-size: 28px; }
+      .page-heading p { font-size: 15px; }
+      .demo-label { min-height: 28px; font-size: 12px; }
+      .quest-feature { grid-template-columns: 1fr; }
+      .quest-copy { padding: 24px 21px; }
+      .quest-copy h2 { font-size: 29px; }
+      .quest-art { min-height: 190px; order: -1; border-left: 0; border-bottom: 1px solid var(--border); }
+      .plant-art { max-height: 170px; }
+      .quest-art .art-caption { margin-top: -6px; }
+      .home-lower { margin-top: 23px; gap: 28px; }
+      .journey-panel { padding: 16px; }
+      .journey-track { gap: 8px; }
+      .journey-step strong { font-size: 15px; }
+      .journey-step span { font-size: 12px; }
+      .lab-shortcut { align-items: flex-start; flex-direction: column; }
+      .world-row { grid-template-columns: 50px minmax(0,1fr); gap: 12px; }
+      .world-mark { width: 48px; height: 48px; border-radius: 12px; }
+      .world-mark svg { width: 24px; height: 24px; }
+      .world-row .secondary-button, .world-row .status-copy { grid-column: 2; justify-self: start; }
+      .world-row .secondary-button { min-height: 44px; }
+      .lab-layout { grid-template-columns: 1fr; }
+      .lab-canvas { min-height: 250px; }
+      .bottom-nav {
+        position: fixed;
+        z-index: 5;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 2px;
+        min-height: 76px;
+        padding: 5px 8px max(7px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+        background: var(--white);
+      }
+      .bottom-nav .nav-button { min-width: 0; min-height: 60px; padding: 5px 2px; display: grid; justify-items: center; align-content: center; gap: 2px; border-radius: 8px; text-align: center; }
+      .bottom-nav .nav-button svg { width: 19px; height: 19px; }
+      .bottom-nav .nav-button span { font-size: 12px; line-height: 1.15; }
+      .bottom-nav .nav-button[aria-current="page"] { border-color: transparent; background: var(--surface); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="sr-only" href="#main-content">Lewati ke konten</a>
+  <section class="welcome-screen" id="welcome-screen" aria-labelledby="welcome-title">
+    <header class="welcome-nav">
+      <div class="welcome-brand">
+        <div class="brand-mark" aria-hidden="true">A</div>
+        <div><span class="brand-name">ASTROVA</span><span class="brand-line">Play. Learn. Discover.</span></div>
+      </div>
+      <button class="welcome-enter" type="button" data-enter-app>Masuk ke ruang belajar</button>
+    </header>
+    <main class="welcome-main">
+      <div class="welcome-copy">
+        <p class="welcome-kicker">A Universe of Discovery</p>
+        <h1 id="welcome-title">Sains terasa dekat saat kamu bisa mencobanya.</h1>
+        <p>Lihat fenomena, buat prediksi, lalu amati sendiri lewat quest dan simulasi sains.</p>
+        <button class="welcome-cta" type="button" data-enter-app>Masuk ke ruang belajar</button>
+        <p class="welcome-note">Preview UI siswa · Semua progres pada layar adalah data demo.</p>
+      </div>
+      <div class="welcome-showcase" aria-label="Pratinjau layar ASTROVA">
+        <svg class="welcome-waves" viewBox="0 0 900 520" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#7139c8" d="M0 90C160 155 285 54 444 103c177 55 281 78 456 18v399H0Z"/>
+          <path fill="#9569e8" d="M0 388c164-80 292-10 442 44 164 60 304 29 458-41v129H0Z"/>
+          <path fill="#241443" d="M0 474c180-51 302-21 458 15 151 34 297 24 442-12v43H0Z"/>
+          <circle cx="60" cy="245" r="11" fill="#dccbff"/>
+          <circle cx="839" cy="181" r="16" fill="#dccbff"/>
+        </svg>
+        <div class="desktop-phones" aria-hidden="true">
+          <div class="phone phone-side">
+            <div class="phone-screen">
+              <div class="phone-speaker"></div><span class="phone-brand">ASTROVA</span>
+              <h2>Mulai dari rasa ingin tahu.</h2>
+              <p>Lihat. Jelajahi. Pahami.</p>
+              <svg class="phone-plant" viewBox="0 0 150 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="116" cy="26" r="12"/><path d="M39 104h74M75 103V62M75 76C51 76 40 64 41 48c20 0 34 10 34 28ZM75 88c23 0 35-11 35-27-20 0-35 9-35 27ZM116 42 89 58"/><path d="M50 108h51l-6 10H57z"/></svg>
+              <p>Preview layar · demo</p>
+            </div>
+          </div>
+          <div class="phone phone-main">
+            <div class="phone-screen">
+              <div class="phone-speaker"></div><span class="phone-brand">ASTROVA</span>
+              <p>Halo, Bintang! · demo</p>
+              <h2>Apa yang ingin kamu temukan hari ini?</h2>
+              <div class="phone-world"><strong>Quest hari ini</strong><span>Cahaya untuk tumbuh</span><span>Nature World · demo</span></div>
+              <svg class="phone-plant" viewBox="0 0 150 130" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="116" cy="24" r="12"/><path d="M116 44 88 58M75 110V68M75 82C50 82 39 69 40 53c20 0 35 10 35 29ZM75 94c23 0 35-11 35-27-20 0-35 9-35 27ZM51 114h49l-6 12H57z"/></svg>
+              <div class="phone-progress"><span></span></div><p>2 dari 5 aktivitas · demo</p>
+            </div>
+          </div>
+          <div class="phone phone-side">
+            <div class="phone-screen">
+              <div class="phone-speaker"></div><span class="phone-brand">ASTROVA</span>
+              <h2>Pilih dunia</h2>
+              <p>Mulai dari topik yang kamu suka.</p>
+              <div class="phone-world"><strong>Nature World</strong><span>Tumbuhan dan alam</span><span>Tersedia · demo</span></div>
+              <div class="phone-world"><strong>Space Explorer</strong><span>Bumi dan benda langit</span><span>Quest disiapkan</span></div>
+              <p>Preview layar · demo</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div class="app-shell" id="app-shell" hidden>
+    <aside class="side-rail" aria-label="Navigasi utama">
+      <div class="brand" aria-label="ASTROVA, Play Learn Discover">
+        <div class="brand-mark" aria-hidden="true">A</div>
+        <div><span class="brand-name">ASTROVA</span><span class="brand-line">Play. Learn. Discover.</span></div>
+      </div>
+      <p class="rail-label">Ruang belajarmu</p>
+      <nav class="nav-list" aria-label="Menu siswa">
+        <button class="nav-button" type="button" data-nav="home" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M9 21v-7h6v7"/></svg><span>Beranda</span>
+        </button>
+        <button class="nav-button" type="button" data-nav="explore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg><span>Jelajah</span>
+        </button>
+        <button class="nav-button" type="button" data-nav="lab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3h6M10 3v6.1L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.1V3"/><path d="M7 15h10"/></svg><span>Lab</span>
+        </button>
+        <button class="nav-button" type="button" data-nav="collection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V20"/></svg><span>Koleksi</span>
+        </button>
+        <button class="nav-button" type="button" data-nav="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Profil</span>
+        </button>
+      </nav>
+      <p class="rail-note">Kita belajar dengan mengamati, mencoba, lalu memahami.</p>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-context">Ruang belajar sains</div>
+        <div class="profile-chip"><div class="profile-letter" aria-hidden="true">B</div><div class="profile-copy"><strong>Bintang</strong><span>Profil demo</span></div></div>
+      </header>
+
+      <main class="content" id="main-content" tabindex="-1">
+        <section class="view" id="view-home" aria-labelledby="home-title">
+          <div class="page-heading"><div><h1 id="home-title">Halo, Bintang!</h1><p>Yuk, lanjutkan rasa ingin tahumu.</p></div><span class="demo-label">Data demo</span></div>
+          <article class="quest-feature">
+            <div class="quest-copy">
+              <span class="eyebrow">Nature World · Quest belajar</span>
+              <h2>Cahaya untuk tumbuh</h2>
+              <p>Cari tahu mengapa tanaman membutuhkan cahaya.</p>
+              <p class="quest-step">Langkah berikutnya: buat prediksi</p>
+              <button class="primary-button" type="button" data-go="quest">Lanjutkan quest</button>
+            </div>
+            <div class="quest-art">
+              <svg class="plant-art" viewBox="0 0 320 190" role="img" aria-labelledby="plant-title plant-desc">
+                <title id="plant-title">Tanaman dan cahaya</title>
+                <desc id="plant-desc">Ilustrasi garis sederhana menunjukkan cahaya menuju daun.</desc>
+                <path d="M28 33h58M20 53h43M253 42h42M272 62h25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="271" cy="34" r="15" fill="none" stroke="currentColor" stroke-width="3"/>
+                <path d="M160 162V85" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                <path d="M160 105c-34 0-51-16-50-39 27-1 50 11 50 39ZM160 126c31 0 49-14 50-36-27-2-50 10-50 36Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M111 168h98l-8 16h-82z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M64 42l63 30M254 46l-60 28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 7"/>
+                <path d="M85 169h150" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <p class="art-caption">Amati hubungan cahaya dan tanaman</p>
+            </div>
+          </article>
+
+          <div class="home-lower">
+            <section aria-labelledby="journey-title">
+              <div class="section-heading"><h2 id="journey-title">Perjalanan belajarmu</h2><span>2 dari 5 aktivitas · demo</span></div>
+              <div class="journey-panel">
+                <div class="journey-track" aria-label="Tahap belajar: Kenali selesai, Coba sedang berlangsung, Pahami berikutnya">
+                  <div class="journey-step"><strong>Kenali</strong><span>Selesai</span></div>
+                  <div class="journey-step is-current"><strong>Coba</strong><span>Sedang berlangsung</span></div>
+                  <div class="journey-step"><strong>Pahami</strong><span>Berikutnya</span></div>
+                </div>
+                <div class="lab-shortcut"><div><h3>Ingin mencoba eksperimen?</h3><p>Ubah kondisi dan amati hasilnya.</p></div><button class="secondary-button" type="button" data-go="lab">Masuk Virtual Lab</button></div>
+              </div>
+            </section>
+            <section class="world-brief" aria-labelledby="world-brief-title">
+              <div class="section-heading"><h2 id="world-brief-title">Dunia yang dijelajahi</h2><button class="text-button" type="button" data-go="explore">Lihat dunia</button></div>
+              <div class="world-feature">
+                <div class="world-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 28V15M16 19C8 19 6 14 6 9c6 0 10 3 10 10ZM16 23c7 0 10-4 10-9-6 0-10 3-10 9Z"/><path d="M8 28h16"/></svg></div>
+                <div><h3>Nature World</h3><p>Tumbuhan dan kehidupan di alam.</p></div>
+              </div>
+              <p class="achievement-line">Lencana contoh: <strong>Pengamat Teliti</strong></p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-explore" aria-labelledby="explore-title" hidden>
+          <div class="page-heading"><div><h1 id="explore-title">Pilih dunia</h1><p>Setiap dunia punya hal baru untuk kamu amati.</p></div></div>
+          <div class="world-list">
+            <article class="world-row">
+              <div class="world-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 28V15M16 19C8 19 6 14 6 9c6 0 10 3 10 10ZM16 23c7 0 10-4 10-9-6 0-10 3-10 9Z"/><path d="M8 28h16"/></svg></div>
+              <div><h2>Nature World</h2><p>Tumbuhan, hewan, dan hubungan di alam.</p></div>
+              <button class="secondary-button" type="button" data-go="quest">Lihat quest</button>
+            </article>
+            <article class="world-row world-row-preview">
+              <div class="world-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="16" r="5"/><ellipse cx="16" cy="16" rx="13" ry="6" transform="rotate(-24 16 16)"/><path d="M25 10h.01" stroke-width="3"/></svg></div>
+              <div><h2>Space Explorer</h2><p>Bumi, Bulan, dan benda langit.</p></div>
+              <span class="status-copy">Quest sedang disiapkan</span>
+            </article>
+          </div>
+          <div class="instruction-panel" style="margin-top:28px">
+            <h2>Dunia lain sedang dirancang</h2>
+            <p>Human Lab, Physics Lab, Earth Explorer, serta Tech &amp; Engineering akan hadir setelah materi dan aktivitasnya siap ditinjau.</p>
+          </div>
+        </section>
+
+        <section class="view" id="view-quest" aria-labelledby="quest-title" hidden>
+          <div class="page-heading"><div><h1 id="quest-title">Cahaya untuk tumbuh</h1><p>Nature World · Quest belajar</p></div><span class="demo-label">Data demo</span></div>
+          <div class="stepper" aria-label="Langkah quest"><strong>Kenali</strong><span class="step-divider"></span><span>Coba</span><span class="step-divider"></span><span>Temukan</span></div>
+          <section class="instruction-panel">
+            <h2>Amati peran cahaya</h2>
+            <p>Tumbuhan menggunakan cahaya, air, dan karbon dioksida dalam proses fotosintesis.</p>
+            <h2 style="margin-top:22px">Menurutmu, apa yang berubah saat cahaya dibuat lebih redup?</h2>
+            <div class="choice-list" role="group" aria-label="Pilih prediksimu">
+              <button class="choice-button" type="button" data-prediction="light" aria-pressed="false">Cahaya yang tersedia untuk fotosintesis berkurang.</button>
+              <button class="choice-button" type="button" data-prediction="leaf" aria-pressed="false">Akar langsung berubah menjadi daun.</button>
+              <button class="choice-button" type="button" data-prediction="same" aria-pressed="false">Tidak ada yang berubah.</button>
+            </div>
+            <button class="primary-button" id="start-experiment" type="button" disabled>Coba eksperimen</button>
+            <p class="status-live" id="prediction-status" aria-live="polite"></p>
+          </section>
+        </section>
+
+        <section class="view" id="view-lab" aria-labelledby="lab-title" hidden>
+          <div class="page-heading"><div><h1 id="lab-title">Virtual Lab</h1><p>Ubah satu kondisi dan amati apa yang terjadi.</p></div><span class="demo-label">Model demo</span></div>
+          <div class="stepper" aria-label="Langkah quest"><span>Kenali</span><span class="step-divider"></span><strong>Coba</strong><span class="step-divider"></span><span>Temukan</span></div>
+          <div class="lab-layout">
+            <div class="lab-canvas">
+              <svg viewBox="0 0 420 280" role="img" aria-labelledby="lab-art-title lab-art-desc">
+                <title id="lab-art-title">Model tanaman menerima cahaya</title>
+                <desc id="lab-art-desc">Jumlah garis cahaya berubah sesuai pilihan tingkat cahaya.</desc>
+                <circle cx="320" cy="60" r="25" fill="none" stroke="currentColor" stroke-width="3"/>
+                <g id="light-rays-low" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" hidden>
+                  <path d="M280 58 214 76"/>
+                </g>
+                <g id="light-rays-medium" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                  <path d="M288 73 226 109"/>
+                  <path d="M280 58 214 76"/>
+                  <path d="M272 44 211 45"/>
+                </g>
+                <g id="light-rays-high" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" hidden>
+                  <path d="M288 73 226 109"/>
+                  <path d="M292 86 241 128"/>
+                  <path d="M280 58 214 76"/>
+                  <path d="M272 44 211 45"/>
+                  <path d="M306 91 270 137"/>
+                </g>
+                <path d="M207 228V133" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                <path d="M207 164c-41 0-59-20-57-48 33-1 57 15 57 48ZM207 190c35 0 57-18 58-43-32-2-58 13-58 43Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M153 230h108l-10 25h-87z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M89 257h238" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <section class="lab-controls" aria-labelledby="control-title">
+              <h2 id="control-title">Atur cahaya</h2>
+              <p>Pilih tingkat cahaya, lalu amati garis yang menuju tanaman.</p>
+              <div class="light-options" role="group" aria-label="Tingkat cahaya">
+                <button class="light-button" type="button" data-light="low" aria-pressed="false">Redup</button>
+                <button class="light-button" type="button" data-light="medium" aria-pressed="true">Sedang</button>
+                <button class="light-button" type="button" data-light="high" aria-pressed="false">Terang</button>
+              </div>
+              <div class="observation" aria-live="polite"><strong id="observation-label">Cahaya sedang</strong><p id="observation-text">Sejumlah garis cahaya mencapai daun.</p></div>
+              <p class="science-note">Model ini hanya menunjukkan tingkat cahaya. Cahaya bukan satu-satunya kebutuhan tanaman.</p>
+              <div class="control-actions"><button class="primary-button" type="button" data-go="result">Lihat temuanku</button><button class="text-button" type="button" id="reset-lab">Mulai ulang</button></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-result" aria-labelledby="result-title" hidden>
+          <div class="page-heading"><div><h1 id="result-title">Temuanmu</h1><p>Bandingkan prediksi dengan hasil pengamatan.</p></div><span class="demo-label">Data demo</span></div>
+          <div class="stepper" aria-label="Langkah quest"><span>Kenali</span><span class="step-divider"></span><span>Coba</span><span class="step-divider"></span><strong>Temukan</strong></div>
+          <section class="instruction-panel">
+            <h2>Yang kamu amati</h2>
+            <p id="prediction-summary">Prediksimu belum dicatat.</p>
+            <p id="result-observation">Saat cahaya lebih redup, lebih sedikit cahaya tersedia untuk proses fotosintesis.</p>
+            <h2 style="margin-top:22px">Mengapa?</h2>
+            <p>Tumbuhan menggunakan cahaya, air, dan karbon dioksida dalam proses fotosintesis. Pada simulasi ini, kamu hanya mengubah tingkat cahaya.</p>
+            <div class="result-question">
+              <h2>Apa saja yang dibutuhkan tanaman untuk fotosintesis?</h2>
+              <div class="choice-list" role="group" aria-label="Cek pemahaman">
+                <button class="choice-button" type="button" data-answer="correct" aria-pressed="false">Cahaya, air, dan karbon dioksida.</button>
+                <button class="choice-button" type="button" data-answer="soil" aria-pressed="false">Tanah saja.</button>
+                <button class="choice-button" type="button" data-answer="oxygen" aria-pressed="false">Oksigen saja.</button>
+              </div>
+              <div class="feedback-box" id="answer-feedback" aria-live="polite" hidden></div>
+              <div class="completion-note" id="quest-complete" hidden><strong>Quest selesai · +20 XP · data demo</strong><span>XP adalah reward aktivitas, bukan ukuran penguasaan materi.</span></div>
+              <div class="control-actions"><button class="primary-button" id="finish-quest" type="button" disabled>Selesai quest</button><button class="text-button" type="button" data-go="lab">Coba ulang simulasi</button></div>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="view-collection" aria-labelledby="collection-title" hidden>
+          <div class="page-heading"><div><h1 id="collection-title">Koleksi</h1><p>Item belajar dan lencana akan muncul di sini.</p></div></div>
+          <section class="empty-state"><h2>Koleksi demo masih kosong</h2><p>Mulai dari quest pertama untuk melihat bagaimana koleksi belajar akan ditampilkan.</p><button class="primary-button" type="button" data-go="quest">Mulai quest</button></section>
+        </section>
+
+        <section class="view" id="view-profile" aria-labelledby="profile-title" hidden>
+          <div class="page-heading"><div><h1 id="profile-title">Profil belajar</h1><p>Pengaturan contoh untuk tampilan siswa.</p></div><span class="demo-label">Profil demo</span></div>
+          <section class="instruction-panel profile-layout">
+            <div class="profile-chip"><div class="profile-letter" aria-hidden="true">B</div><div><strong>Bintang</strong><div class="topbar-context">Nama panggilan contoh</div></div></div>
+            <ul class="profile-list">
+              <li><strong>Tema tampilan</strong><span>Ungu dan putih</span></li>
+              <li><strong>Perjalanan belajar</strong><span>Data demo</span></li>
+              <li><strong>XP</strong><span>Terpisah dari pemahaman materi</span></li>
+            </ul>
+            <button class="secondary-button" type="button" data-go="home">Kembali ke beranda</button>
+          </section>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Navigasi siswa">
+        <button class="nav-button" type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M9 21v-7h6v7"/></svg><span>Beranda</span></button>
+        <button class="nav-button" type="button" data-nav="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg><span>Jelajah</span></button>
+        <button class="nav-button" type="button" data-nav="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3h6M10 3v6.1L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.1V3"/><path d="M7 15h10"/></svg><span>Lab</span></button>
+        <button class="nav-button" type="button" data-nav="collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V20"/></svg><span>Koleksi</span></button>
+        <button class="nav-button" type="button" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Profil</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    const viewNames = ["home", "explore", "quest", "lab", "result", "collection", "profile"];
+    let selectedPrediction = "";
+    let lightLevel = "medium";
+    let questFinished = false;
+
+    document.querySelectorAll("[data-enter-app]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.getElementById("welcome-screen").hidden = true;
+        document.getElementById("app-shell").hidden = false;
+        goTo("home");
+      });
+    });
+
+    function goTo(viewName) {
+      if (!viewNames.includes(viewName)) return;
+      if (viewName === "result") {
+        const summary = {
+          low: "Saat cahaya lebih redup, lebih sedikit garis cahaya mencapai daun dalam model ini.",
+          medium: "Pada tingkat sedang, sejumlah garis cahaya mencapai daun dalam model ini.",
+          high: "Saat cahaya lebih terang, lebih banyak garis cahaya mencapai daun dalam model ini."
+        };
+        const predictionCopy = {
+          light: "Cahaya yang tersedia untuk fotosintesis berkurang.",
+          leaf: "Akar langsung berubah menjadi daun.",
+          same: "Tidak ada yang berubah."
+        };
+        document.getElementById("prediction-summary").textContent = selectedPrediction
+          ? `Prediksimu: ${predictionCopy[selectedPrediction]}`
+          : "Kamu membuka lab tanpa membuat prediksi quest.";
+        document.getElementById("result-observation").textContent = summary[lightLevel];
+      }
+      document.querySelectorAll(".view").forEach((view) => {
+        view.hidden = view.id !== `view-${viewName}`;
+      });
+      const navDestination = viewName === "quest" || viewName === "result" ? "explore" : viewName;
+      document.querySelectorAll("[data-nav]").forEach((button) => {
+        if (button.dataset.nav === navDestination) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
+      document.title = `ASTROVA | ${document.getElementById(`${viewName === "result" ? "result" : viewName}-title`)?.textContent || "Ruang Belajar Sains"}`;
+      document.getElementById("main-content").focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    document.querySelectorAll("[data-nav]").forEach((button) => {
+      button.addEventListener("click", () => goTo(button.dataset.nav));
+    });
+    document.querySelectorAll("[data-go]").forEach((button) => {
+      button.addEventListener("click", () => goTo(button.dataset.go));
+    });
+
+    document.querySelectorAll("[data-prediction]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedPrediction = button.dataset.prediction;
+        document.querySelectorAll("[data-prediction]").forEach((choice) => {
+          choice.setAttribute("aria-pressed", String(choice === button));
+        });
+        document.getElementById("start-experiment").disabled = false;
+        document.getElementById("prediction-status").textContent = "Prediksimu tersimpan untuk percobaan ini.";
+      });
+    });
+    document.getElementById("start-experiment").addEventListener("click", () => goTo("lab"));
+
+    const lightCopy = {
+      low: ["Cahaya redup", "Lebih sedikit garis cahaya mencapai daun."],
+      medium: ["Cahaya sedang", "Sejumlah garis cahaya mencapai daun."],
+      high: ["Cahaya terang", "Lebih banyak garis cahaya mencapai daun."]
+    };
+    function setLight(level) {
+      lightLevel = level;
+      document.querySelectorAll("[data-light]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.light === level));
+      });
+      document.getElementById("observation-label").textContent = lightCopy[level][0];
+      document.getElementById("observation-text").textContent = lightCopy[level][1];
+      document.getElementById("light-rays-low").hidden = level !== "low";
+      document.getElementById("light-rays-medium").hidden = level !== "medium";
+      document.getElementById("light-rays-high").hidden = level !== "high";
+    }
+    document.querySelectorAll("[data-light]").forEach((button) => {
+      button.addEventListener("click", () => setLight(button.dataset.light));
+    });
+    document.getElementById("reset-lab").addEventListener("click", () => setLight("medium"));
+
+    document.querySelectorAll("[data-answer]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-answer]").forEach((choice) => {
+          choice.setAttribute("aria-pressed", String(choice === button));
+        });
+        const feedback = document.getElementById("answer-feedback");
+        feedback.hidden = false;
+        questFinished = false;
+        document.getElementById("quest-complete").hidden = true;
+        document.getElementById("finish-quest").textContent = "Selesai quest";
+        const isCorrect = button.dataset.answer === "correct";
+        feedback.innerHTML = isCorrect
+          ? "<strong>Benar.</strong> Cahaya, air, dan karbon dioksida terlibat dalam fotosintesis."
+          : "<strong>Coba lagi.</strong> Tumbuhan memakai energi dari cahaya dan bahan dari air serta udara.";
+        document.getElementById("finish-quest").disabled = !isCorrect;
+      });
+    });
+    document.getElementById("finish-quest").addEventListener("click", () => {
+      if (questFinished) {
+        goTo("home");
+        return;
+      }
+      questFinished = true;
+      document.getElementById("quest-complete").hidden = false;
+      document.getElementById("finish-quest").textContent = "Kembali ke beranda";
+    });
+    document.querySelectorAll("[data-go='lab']").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.getElementById("answer-feedback").hidden = true;
+        document.getElementById("quest-complete").hidden = true;
+        document.getElementById("finish-quest").disabled = true;
+        document.getElementById("finish-quest").textContent = "Selesai quest";
+        questFinished = false;
+          document.querySelectorAll("[data-answer]").forEach((choice) => choice.setAttribute("aria-pressed", "false"));
+        setLight("medium");
+      });
+    });
+  </script>
+</body>
+</html>

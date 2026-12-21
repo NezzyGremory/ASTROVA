@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Arsitektur ASTROVA</title>
+  <desc id="desc">Aplikasi web responsif dan PWA mengakses API Next.js, dengan SQLite lokal dan Supabase sebagai target database produksi.</desc>
+  <rect width="1200" height="620" rx="28" fill="#F7F5FC"/>
+  <text x="54" y="65" fill="#241443" font-family="Arial, sans-serif" font-size="28" font-weight="700">ARSITEKTUR ASTROVA</text>
+  <text x="54" y="94" fill="#6D657A" font-family="Arial, sans-serif" font-size="15">Satu aplikasi Next.js untuk pengalaman web dan mobile PWA</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="54" y="150" width="316" height="350" rx="20" fill="#FFFFFF" stroke="#D8CDED" stroke-width="2"/>
+    <rect x="54" y="150" width="316" height="56" rx="20" fill="#7139C8"/>
+    <path d="M54 186h316v20H54z" fill="#7139C8"/>
+    <text x="80" y="186" fill="#FFFFFF" font-size="19" font-weight="700">CLIENT APP</text>
+    <text x="80" y="242" fill="#241443" font-size="18" font-weight="700">Next.js · React · TypeScript</text>
+    <text x="80" y="279" fill="#4F485B" font-size="15">• Desktop web</text>
+    <text x="80" y="309" fill="#4F485B" font-size="15">• Responsive mobile web</text>
+    <text x="80" y="339" fill="#4F485B" font-size="15">• Installable PWA</text>
+    <text x="80" y="369" fill="#4F485B" font-size="15">• Student, teacher, admin</text>
+    <rect x="80" y="412" width="264" height="54" rx="12" fill="#EEE8F8"/>
+    <text x="100" y="445" fill="#7139C8" font-size="15" font-weight="700">Three.js · React Three Fiber</text>
+
+    <rect x="442" y="150" width="316" height="350" rx="20" fill="#FFFFFF" stroke="#D8CDED" stroke-width="2"/>
+    <rect x="442" y="150" width="316" height="56" rx="20" fill="#241443"/>
+    <path d="M442 186h316v20H442z" fill="#241443"/>
+    <text x="468" y="186" fill="#FFFFFF" font-size="19" font-weight="700">APP SERVER</text>
+    <text x="468" y="242" fill="#241443" font-size="18" font-weight="700">Next.js Route Handlers</text>
+    <text x="468" y="279" fill="#4F485B" font-size="15">• Authentication + sessions</text>
+    <text x="468" y="309" fill="#4F485B" font-size="15">• Role and access checks</text>
+    <text x="468" y="339" fill="#4F485B" font-size="15">• Quiz validation + XP rules</text>
+    <text x="468" y="369" fill="#4F485B" font-size="15">• Classes + learning progress</text>
+    <rect x="468" y="412" width="264" height="54" rx="12" fill="#EEE8F8"/>
+    <text x="488" y="445" fill="#7139C8" font-size="15" font-weight="700">REST API · /api/v1</text>
+
+    <rect x="830" y="150" width="316" height="350" rx="20" fill="#FFFFFF" stroke="#D8CDED" stroke-width="2"/>
+    <rect x="830" y="150" width="316" height="56" rx="20" fill="#9569E8"/>
+    <path d="M830 186h316v20H830z" fill="#9569E8"/>
+    <text x="856" y="186" fill="#FFFFFF" font-size="19" font-weight="700">DATA</text>
+    <rect x="856" y="234" width="264" height="94" rx="14" fill="#F7F5FC" stroke="#7139C8" stroke-width="2"/>
+    <text x="877" y="269" fill="#241443" font-size="17" font-weight="700">SQLite lokal</text>
+    <text x="877" y="297" fill="#6D657A" font-size="14">Aktif untuk development</text>
+    <rect x="856" y="352" width="264" height="94" rx="14" fill="#FFFFFF" stroke="#BEB3CE" stroke-width="2" stroke-dasharray="7 6"/>
+    <text x="877" y="387" fill="#241443" font-size="17" font-weight="700">Supabase PostgreSQL</text>
+    <text x="877" y="415" fill="#6D657A" font-size="14">Target produksi · belum tersambung</text>
+
+    <path d="M370 325h61" stroke="#7139C8" stroke-width="4" stroke-linecap="round"/>
+    <path d="m419 313 14 12-14 12" fill="none" stroke="#7139C8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M758 325h61" stroke="#7139C8" stroke-width="4" stroke-linecap="round"/>
+    <path d="m807 313 14 12-14 12" fill="none" stroke="#7139C8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="54" y="535" width="1092" height="44" rx="12" fill="#241443"/>
+  <circle cx="80" cy="557" r="6" fill="#DCCBFF"/>
+  <text x="98" y="563" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="14">Production deployment memerlukan migrasi adapter data ke Supabase sebelum deploy Vercel.</text>
+</svg>

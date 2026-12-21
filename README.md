@@ -1,0 +1,158 @@
+<div align="center">
+  <img src="docs/assets/astrova-logo.svg" width="460" alt="ASTROVA — A Universe of Discovery" />
+  <p><strong>Play. Learn. Discover.</strong><br />Petualangan belajar sains untuk siswa, guru, dan pengelola.</p>
+</div>
+
+<p align="center">
+  <img src="docs/assets/astrova-hero.gif" width="100%" alt="Animasi ASTROVA: dunia sains, quest, dan tanaman yang tumbuh" />
+</p>
+
+<p align="center">
+  <a href="#fitur"><strong>Fitur</strong></a> ·
+  <a href="#web--mobile"><strong>Web & Mobile</strong></a> ·
+  <a href="#mulai-lokal"><strong>Mulai lokal</strong></a> ·
+  <a href="#arsitektur"><strong>Arsitektur</strong></a> ·
+  <a href="#lisensi"><strong>Lisensi</strong></a>
+</p>
+
+ASTROVA mengajak anak belajar sains dengan urutan **lihat → jelajahi → pahami**. Siswa membuka dunia, memilih quest, menguji pemahaman, lalu melihat progres belajarnya. Guru mengelola kelas dan tugas; admin meninjau dunia, quest, dan reward.
+
+![Alur belajar ASTROVA: predict, explore, discover](docs/assets/learning-loop.gif)
+
+## Web & Mobile
+
+| Platform | Pengalaman |
+| --- | --- |
+| Web | Aplikasi Next.js responsif untuk desktop, tablet, dan browser mobile. |
+| Mobile | PWA yang bisa ditambahkan ke home screen; navigasi dan layar disusun untuk sentuhan. |
+| Native Android/iOS | Belum ada aplikasi store terpisah. Repo ini berisi web app dan PWA. |
+
+Manifest dan service worker sudah ada. Permintaan API tidak dimasukkan ke cache offline agar data akun tidak tersimpan di cache browser.
+
+## Fitur
+
+### Siswa
+
+- Daftar dan masuk memakai nama panggilan; profil tidak meminta data pribadi yang tidak diperlukan.
+- Onboarding, pilihan avatar, wardrobe, enam dunia sains, dan daftar quest dalam tiap dunia.
+- Progres quest, catatan refleksi, lencana, XP, level, serta item yang terbuka dari aktivitas belajar.
+- Enam format kuis: pilihan ganda, benar/salah, gambar, mencocokkan, mengurutkan, dan berbasis situasi.
+- Quest belajar tanaman dengan prediksi, percobaan, pengamatan, penjelasan, refleksi, dan kuis.
+- Status tugas kelas dan kode untuk bergabung ke kelas.
+
+### Guru
+
+- Membuat beberapa kelas, mengganti nama kelas, dan membagikan kode undangan.
+- Menugaskan quest dengan batas waktu opsional.
+- Melihat roster dan progres per kelas, penyelesaian tugas, hasil kuis, serta konsep yang perlu didampingi.
+- Mengunduh laporan kelas sebagai CSV.
+
+### Admin
+
+- Mengatur peran pengguna.
+- Mengubah nama, deskripsi, dan status terbit dunia.
+- Membuat quest draft, memeriksa isi dan kunci jawaban, lalu menerbitkan atau menyembunyikan quest.
+- Mengubah aturan lencana dan item wardrobe.
+
+> **Catatan konten:** Nature World berisi quest contoh aktif. Lima dunia lain sudah tersedia sebagai pratinjau dan memerlukan isi pelajaran tambahan. Quest contoh pertumbuhan tanaman adalah model pembelajaran sederhana, bukan prediksi ilmiah untuk tanaman nyata.
+
+## Tampilan dan arsitektur
+
+ASTROVA menggunakan bidang warna ungu-putih yang solid. Diagram berikut membedakan database development saat ini dari target produksi.
+
+![Arsitektur ASTROVA: aplikasi Next.js, REST API, SQLite lokal, dan target Supabase](docs/assets/architecture.svg)
+
+**Stack saat ini:** Next.js App Router, React, TypeScript, Tailwind CSS, Next.js Route Handlers, SQLite bawaan Node.js, Three.js, React Three Fiber, Drei, dan PWA.
+
+**Database lokal:** SQLite dibuat otomatis di `frontend/data/astrova.sqlite`. Route server memeriksa sesi dan peran, memvalidasi jawaban, lalu menghitung XP dan reward.
+
+**Target deployment:** Supabase PostgreSQL untuk data produksi dan Vercel untuk hosting Next.js. Supabase belum tersambung; migrasi data layer dan kebijakan database perlu dilakukan sebelum deployment.
+
+## Mulai lokal
+
+### Persyaratan
+
+- Node.js 24 atau lebih baru
+- npm
+
+### Git Bash
+
+```bash
+cd /c/Users/Lenovo/Documents/ASTROVA/frontend
+cp -n .env.example .env.local
+npm install
+npm run dev
+```
+
+### PowerShell
+
+```powershell
+Set-Location C:\Users\Lenovo\Documents\ASTROVA\frontend
+Copy-Item .env.example .env.local -ErrorAction SilentlyContinue
+npm install
+npm run dev
+```
+
+Buka [http://localhost:3000](http://localhost:3000). Tidak perlu Docker, PHP, atau phpMyAdmin untuk menjalankan versi lokal.
+
+### Akun demo lokal
+
+Kata sandi untuk ketiga akun: `orbit-astrova`.
+
+| Peran | Nama akun |
+| --- | --- |
+| Siswa | `astro-student` |
+| Guru | `astro-teacher` |
+| Admin | `astro-admin` |
+
+Akun demo hanya untuk development lokal. Jangan gunakan kata sandi demo di layanan publik.
+
+## Perintah proyek
+
+Jalankan dari folder `frontend/`:
+
+```bash
+npm run dev        # server development
+npm run typecheck  # pemeriksaan TypeScript
+npm run build      # production build
+npm run start      # jalankan production build
+```
+
+## Struktur folder
+
+```text
+ASTROVA/
+├── docs/
+│   └── assets/                 # GIF dan SVG README
+├── frontend/
+│   ├── public/                 # ikon, service worker, aset publik
+│   └── src/
+│       ├── app/                # Next.js UI, manifest, dan API routes
+│       ├── components/         # UI siswa, guru, dan admin
+│       ├── features/avatar/    # pratinjau avatar React Three Fiber
+│       ├── lib/                # autentikasi dan SQLite lokal
+│       ├── services/           # klien API
+│       └── types/              # model API TypeScript
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+## Batas deployment
+
+SQLite lokal tidak dapat menjadi database produksi di Vercel. Vercel Functions menyediakan filesystem baca-saja dan `/tmp` yang bersifat sementara, sehingga file SQLite tidak bertahan sebagai penyimpanan aplikasi. Lihat [dokumentasi filesystem Vercel Functions](https://vercel.com/docs/functions/runtimes#file-system-support).
+
+Sebelum deploy ke Vercel, sambungkan API ke Supabase PostgreSQL, siapkan schema dan kebijakan akses database, lalu isi environment variables Supabase di Vercel. Jangan deploy data demo sebagai data produksi.
+
+## Aset visual
+
+- `docs/assets/astrova-hero.gif` — animasi header ASTROVA.
+- `docs/assets/learning-loop.gif` — alur belajar Predict → Explore → Discover.
+- `docs/assets/astrova-logo.svg` — logo vektor ASTROVA.
+- `docs/assets/architecture.svg` — diagram stack dan database.
+
+Semua aset README ini disimpan lokal di repo dan memakai palet solid ASTROVA.
+
+## Lisensi
+
+Proyek ini memakai lisensi [MIT](LICENSE). Aset pihak ketiga, jika ditambahkan kemudian, tetap mengikuti lisensi masing-masing.
