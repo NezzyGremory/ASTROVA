@@ -40,6 +40,8 @@ export interface QuestQuestion {
   ordering_items: string[];
 }
 
+export type LabKind = "none" | "plant-growth";
+
 export interface Quest {
   id: number;
   slug: string;
@@ -47,6 +49,7 @@ export interface Quest {
   summary: string;
   learning_objective: string;
   presentation_mode: "visualization" | "simulation" | "story" | "analogy" | "challenge";
+  lab_kind: LabKind;
   curriculum_phase: string;
   grade_band: string;
   world_slug: string;

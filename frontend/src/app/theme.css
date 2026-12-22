@@ -1,0 +1,316 @@
+/*
+  Tema ASTROVA "Jendela Retro": jendela dengan title bar, tombol tebal, warna cyan, pink, kuning, ungu.
+  Dimuat setelah globals.css, jadi aturan di sini menimpa gaya dasar.
+*/
+
+:root {
+  --ink: #2a1458;
+  --purple: #7b2ff7;
+  --purple-secondary: #a56bff;
+  --purple-light: #e4d4ff;
+  --purple-deep: #2a1458;
+  --text: #2a1f4a;
+  --muted: #564c70;
+  --background: #f5efff;
+  --border: #cdb8f5;
+  --cyan: #29c5f6;
+  --cyan-light: #c4efff;
+  --pink: #ff4fb4;
+  --pink-light: #ffc9e8;
+  --pink-deep: #c2187f;
+  --yellow: #ffd93d;
+  --yellow-light: #fff2a8;
+  --green: #2fbf71;
+  --shell: linear-gradient(165deg, #3a6cf0 0%, #5f55f5 50%, #a432e0 100%);
+  --font-display: "Fredoka Variable", "Trebuchet MS", sans-serif;
+  --font-body: "Nunito Variable", "Segoe UI", sans-serif;
+  font-family: var(--font-body);
+}
+
+html { background: #6a5cff; }
+body { background: var(--shell) fixed; color: var(--text); }
+::selection { color: var(--ink); background: var(--yellow); }
+
+/* Fokus dan kursor */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible, main:focus-visible, .scene-stage:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--yellow); }
+button:not(:disabled), summary, select, label[for], [role="tab"], a[href], .prediction-choice { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+/* Garis jendela: motif utama */
+.win, .featured-quest, .lesson-panel, .result-panel, .lab-controls, .lab-visual, .lab-relations, .wardrobe-preview, .wardrobe-editor,
+.teacher-section, .teacher-overview, .collection-section, .empty-panel, .state-block, .auth-panel, .world-row, .world-quest-card, .profile-panel {
+  position: relative;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--white);
+  padding-top: 0;
+}
+.win::before, .featured-quest::before, .lesson-panel::before, .result-panel::before, .lab-controls::before, .lab-visual::before, .lab-relations::before,
+.wardrobe-preview::before, .wardrobe-editor::before, .teacher-section::before, .teacher-overview::before, .collection-section::before,
+.empty-panel::before, .state-block::before, .auth-panel::before, .workspace-content::before, .student-nav:not(.student-nav-mobile)::before {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  height: 26px;
+  margin: 0;
+  border-bottom: 2px solid var(--ink);
+  background:
+    radial-gradient(circle 5px at 16px 50%, var(--pink) 3.4px, var(--ink) 3.6px, var(--ink) 4.8px, transparent 5px),
+    radial-gradient(circle 5px at 34px 50%, var(--yellow) 3.4px, var(--ink) 3.6px, var(--ink) 4.8px, transparent 5px),
+    radial-gradient(circle 5px at 52px 50%, var(--green) 3.4px, var(--ink) 3.6px, var(--ink) 4.8px, transparent 5px),
+    var(--bar, var(--cyan));
+}
+.featured-quest { --bar: var(--yellow); }
+.lesson-panel, .teacher-section { --bar: var(--cyan); }
+.result-panel, .lab-controls { --bar: var(--pink-light); }
+.lab-visual, .collection-section { --bar: var(--yellow); }
+.lab-relations { --bar: var(--cyan); }
+.wardrobe-preview { --bar: var(--pink-light); }
+.wardrobe-editor { --bar: var(--cyan); }
+.teacher-overview { --bar: var(--yellow); }
+.empty-panel, .state-block, .auth-panel { --bar: var(--cyan); }
+.state-error { --bar: var(--pink-light); border-left-width: 2px; }
+.workspace-content { --bar: var(--cyan); }
+.workspace-content[data-tone="pink"] { --bar: var(--pink-light); }
+.workspace-content[data-tone="yellow"] { --bar: var(--yellow); }
+.workspace-content[data-tone="purple"] { --bar: var(--purple-secondary); }
+.workspace-content[data-tone="cyan"] { --bar: var(--cyan); }
+.student-nav:not(.student-nav-mobile) { --bar: var(--pink-light); }
+
+/* Isi panel yang punya grid: title bar menempati satu baris penuh */
+.lab-visual, .wardrobe-preview, .wardrobe-editor, .collection-section, .teacher-section, .teacher-overview, .lab-relations, .empty-panel, .state-block, .auth-panel, .lab-controls { display: grid; align-content: start; gap: 0; }
+.lab-visual > *:not(.scene-frame):not(.plant-height), .wardrobe-preview > *, .collection-section > *, .teacher-section > *, .lab-relations > *, .lab-controls > * { margin-left: 20px; margin-right: 20px; }
+.wardrobe-preview, .wardrobe-editor, .collection-section, .teacher-section, .teacher-overview, .lab-relations, .lab-controls, .empty-panel, .state-block, .auth-panel { padding: 0 0 20px; }
+.lab-controls > *:nth-child(2), .teacher-section > *:nth-child(2), .collection-section > *:nth-child(2), .lab-relations > *:nth-child(2), .wardrobe-preview > *:nth-child(2) { margin-top: 18px; }
+.teacher-overview > *:not(:first-child), .empty-panel > *:not(:first-child), .state-block > *:not(:first-child), .auth-panel > *:not(:first-child), .wardrobe-editor > *:not(:first-child) { margin-left: 20px; margin-right: 20px; }
+.teacher-overview > *:nth-child(2), .empty-panel > *:nth-child(2), .state-block > *:nth-child(2), .wardrobe-editor > *:nth-child(2) { margin-top: 18px; }
+.wardrobe-editor { gap: 14px; }
+.wardrobe-editor::before { margin-bottom: 4px; }
+.wardrobe-preview { justify-items: center; }
+.wardrobe-preview > .scene-frame { margin: 18px 20px 0; }
+.auth-panel { margin: auto; padding-bottom: 28px; }
+.auth-panel > * { margin-left: 28px; margin-right: 28px; }
+.auth-panel > *:nth-child(2) { margin-top: 24px; }
+.lab-visual { padding-bottom: 0; }
+.lab-visual .scene-frame { margin: 0; width: 100%; }
+.lab-visual .scene-stage { border-radius: 0; }
+.lab-visual .plant-height { padding: 12px 16px 14px; }
+.featured-quest { grid-template-columns: minmax(0, 1.15fr) minmax(240px, .85fr); grid-template-rows: 26px 1fr; overflow: hidden; border-radius: 14px; }
+.lesson-panel, .result-panel { grid-template-rows: 26px 1fr; }
+.featured-quest > .featured-copy, .featured-quest > .featured-illustration, .lesson-panel > .lesson-content, .lesson-panel > .lesson-illustration, .result-panel > .result-copy, .result-panel > .answer-area { grid-row: 2; }
+.featured-illustration, .lesson-illustration, .result-copy { background: var(--cyan-light); border-color: var(--ink); border-width: 0 0 0 2px; }
+.lesson-illustration { border-width: 0 2px 0 0; border-style: solid; background: var(--cyan-light); }
+.result-copy { border-width: 0 2px 0 0; border-style: solid; background: var(--yellow-light); }
+.featured-illustration { border-style: solid; }
+
+/* Latar konten dan kerangka halaman */
+.workspace-shell { background: transparent; padding: 12px; }
+.app-header { min-height: 64px; margin-bottom: 12px; padding: 8px clamp(14px, 3vw, 28px); border: 2px solid var(--ink); border-radius: 12px; background: var(--white); }
+.student-layout { min-height: auto; gap: 12px; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+.student-nav:not(.student-nav-mobile) { position: sticky; top: 12px; padding: 0 0 14px; gap: 8px; border: 2px solid var(--ink); border-radius: 12px; background: var(--white); overflow: hidden; }
+.student-nav:not(.student-nav-mobile) > .student-nav-item { margin: 0 12px; }
+.student-nav:not(.student-nav-mobile)::before { margin-bottom: 10px; }
+.workspace-content { position: relative; width: min(var(--content-width), 100%); margin: 0 auto; padding: 0 clamp(18px, 3.4vw, 40px) 56px; border: 2px solid var(--ink); border-radius: 12px; background: var(--background); }
+.workspace-content::before { margin: 0 calc(-1 * clamp(18px, 3.4vw, 40px)) 32px; }
+.student-layout > .workspace-content { width: 100%; }
+.page-title-row h1, .auth-panel h1 { color: var(--ink); }
+.section-kicker, .welcome-kicker { color: var(--pink-deep); font-weight: 900; }
+.page-title-row .muted-copy { color: var(--muted); }
+
+/* Navigasi: ikon berwarna dan item aktif kuning */
+.student-nav-item { border: 2px solid transparent; border-radius: 10px; color: var(--ink); font-weight: 800; }
+.student-nav-item:hover { border-color: var(--ink); background: var(--cyan-light); }
+.student-nav-item[aria-current="page"] { border-color: var(--ink); color: var(--ink); background: var(--yellow); }
+.nav-home svg { color: var(--pink-deep); }
+.nav-explore svg { color: #0a79a6; }
+.nav-collection svg { color: #9a6a00; }
+.nav-profile svg { color: var(--purple); }
+.student-nav-item[aria-current="page"] svg { color: var(--ink); }
+
+/* Tombol: tebal, bergaris tinta, bayangan keras satu arah */
+.primary-button, .secondary-button, .welcome-primary, .welcome-secondary, .welcome-header-action, .tab-bar-item, .scene-button, .light-option, .answer-option, .wardrobe-tab, .wardrobe-option { border: 2px solid var(--ink); border-radius: 10px; color: var(--ink); font-weight: 900; }
+.primary-button, .welcome-primary { background: var(--yellow); box-shadow: 0 4px 0 var(--ink); }
+.primary-button:hover, .welcome-primary:hover { color: var(--ink); border-color: var(--ink); background: #ffe66b; }
+.primary-button:active, .welcome-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.primary-button:disabled { border-color: var(--border); color: var(--muted); background: #efe9fa; box-shadow: none; }
+.secondary-button, .welcome-secondary, .welcome-header-action, .scene-button { background: var(--white); box-shadow: 0 3px 0 var(--ink); }
+.secondary-button:hover, .welcome-secondary:hover, .welcome-header-action:hover, .scene-button:hover { background: var(--cyan-light); border-color: var(--ink); }
+.secondary-button:active, .scene-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); color: var(--ink); background: var(--cyan-light); }
+.secondary-button:disabled { border-color: var(--border); color: var(--muted); background: #efe9fa; box-shadow: none; }
+.text-link { color: var(--purple); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+.text-link:hover { border-color: transparent; color: var(--pink-deep); }
+.tab-bar-item[aria-selected="true"], .light-option[aria-pressed="true"], .wardrobe-tab[aria-selected="true"] { border-color: var(--ink); color: var(--white); background: var(--purple); }
+.wardrobe-option.is-selected, .answer-option[aria-pressed="true"] { border-color: var(--ink); background: var(--yellow-light); }
+.wardrobe-option:hover:not(:disabled), .answer-option:hover:not(:disabled), .light-option:hover:not([aria-pressed="true"]), .tab-bar-item:hover:not([aria-selected="true"]), .wardrobe-tab:hover:not([aria-selected="true"]) { border-color: var(--ink); background: var(--cyan-light); }
+.wardrobe-option.is-locked { color: var(--muted); border-color: var(--border); background: #efe9fa; }
+.prediction-choice { border: 2px solid var(--ink); border-radius: 10px; background: var(--white); }
+.prediction-choice:hover { background: var(--cyan-light); }
+.prediction-choice:has(input:checked) { background: var(--yellow-light); }
+input, select, textarea, .login-form input { border: 2px solid var(--ink) !important; border-radius: 10px; }
+
+/* Langkah belajar */
+.learning-steps li { border: 2px solid var(--ink); background: var(--white); color: var(--ink); }
+.learning-steps li span { background: var(--cyan-light); color: var(--ink); border-radius: 6px; }
+.learning-steps li.is-current { background: var(--pink); color: var(--ink); }
+.learning-steps li.is-current span { background: var(--white); color: var(--ink); }
+.learning-steps li.is-done { background: var(--cyan-light); }
+.level-chip { border: 2px solid var(--ink); background: var(--yellow); color: var(--ink); }
+.progress-rail { height: 14px; border: 2px solid var(--ink); background: var(--white); }
+.progress-rail span { background: var(--pink); }
+.observation-result, .attempt-feedback { border: 2px solid var(--ink); border-left-width: 2px; border-radius: 10px; background: var(--yellow-light); }
+.attempt-feedback.is-correct { background: #d7f7e4; }
+.success-message { border: 2px solid var(--ink); border-radius: 10px; background: #d7f7e4; color: var(--ink); }
+.lab-saved { color: var(--ink); }
+.model-limits summary, .model-limits { color: var(--ink); }
+.variable-bars li.is-current { outline: 2px solid var(--ink); background: var(--yellow-light); }
+.bar-track { border: 2px solid var(--ink); height: 14px; background: var(--white); }
+.bar-track > span { background: var(--pink); }
+
+/* Adegan 3D */
+.scene-stage { border: 2px solid var(--ink); background: var(--cyan-light); }
+.lab-visual .scene-stage { border-width: 0 0 2px; background: #d4f1ff; }
+.wardrobe-preview .scene-stage { background: var(--pink-light); }
+.scene-loading, .avatar-loading { background: var(--cyan-light); color: var(--ink); }
+.scene-hint { color: var(--muted); }
+
+/* Wardrobe */
+.wardrobe-swatch { border: 2px solid var(--ink); }
+.swatch-check { background: var(--green); color: var(--white); border: 2px solid var(--ink); }
+.wardrobe-option.is-locked .wardrobe-swatch { background: var(--purple-light); color: var(--ink); }
+
+/* Tabel, daftar, kartu daftar */
+.world-row, .world-quest-card { padding: 16px; margin-top: 12px; border-width: 2px; border-radius: 12px; }
+.world-row:last-child { border-bottom-width: 2px; }
+.world-list { gap: 0; }
+.world-symbol, .collection-symbol { border: 2px solid var(--ink); background: var(--yellow-light); color: var(--ink); }
+.world-symbol-nature { background: #d7f7e4; }
+.collection-symbol.is-unlocked { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+.teacher-table th { background: var(--cyan-light); color: var(--ink); }
+.assignment-complete { color: #0d7a43; }
+.data-tag { border: 2px solid var(--ink); }
+.teacher-metrics div { border-left: 4px solid var(--pink); }
+.admin-error-banner, .error-message { color: var(--pink-deep); font-weight: 800; }
+
+/* Layar masuk dan sambutan */
+.welcome-screen { background: var(--shell); color: var(--white); position: relative; }
+.welcome-header { position: relative; z-index: 2; }
+.welcome-kicker { color: var(--yellow-light); font-size: 1.05rem; }
+.welcome-copy h1 { color: var(--white); text-shadow: 3px 3px 0 var(--ink); }
+.welcome-copy > p:not(.welcome-kicker) { color: var(--white); text-shadow: 1px 1px 0 var(--ink); font-weight: 700; }
+.welcome-footer { color: var(--white); }
+.welcome-footer .text-link { color: var(--yellow-light); }
+.brand-symbol { border: 2px solid var(--ink); border-radius: 12px; background: var(--yellow); color: var(--ink); }
+.brand-lockup-light { color: var(--white); }
+.brand-lockup-light .brand-symbol { border-color: var(--ink); color: var(--ink); }
+.brand-lockup-light .brand-wordmark small { color: var(--white); }
+.brand-lockup-light .brand-wordmark strong { text-shadow: 2px 2px 0 var(--ink); }
+.auth-page { background: transparent; padding: 20px; gap: 20px; }
+.auth-panel { background: var(--white); }
+.auth-art { min-height: 0; border: 2px solid var(--ink); border-radius: 12px; background: var(--yellow-light); color: var(--purple); }
+.privacy-note { color: var(--muted); }
+.onboarding-page { background: transparent; }
+.onboarding-panel { border: 2px solid var(--ink); border-radius: 12px; background: var(--white); }
+.onboarding-steps span.is-current { background: var(--pink); color: var(--ink); }
+.onboarding-choice { border: 2px solid var(--ink); }
+.onboarding-choice[aria-pressed="true"] { background: var(--yellow-light); }
+
+/* Jendela contoh di layar sambutan (ilustrasi, bukan kontrol) */
+.win-stack { position: relative; min-height: 470px; display: grid; place-items: center; }
+.win-card { position: absolute; width: min(300px, 78%); border: 2px solid var(--ink); border-radius: 10px; background: var(--white); color: var(--ink); overflow: hidden; }
+.win-card-bar { display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding: 3px 10px; border-bottom: 2px solid var(--ink); background: var(--bar, var(--cyan)); font: 900 12px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.win-card-body { padding: 12px 14px 14px; }
+.win-card-body h2 { margin: 0 0 6px; color: var(--ink); font: 900 19px/1.15 var(--font-display); }
+.win-card-body p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.win-card .plant-illustration { height: 96px; margin: 6px auto 0; color: var(--purple); }
+.win-card-quest { --bar: var(--yellow); top: 6%; left: 2%; transform: rotate(-3deg); }
+.win-card-predict { --bar: var(--pink-light); top: 30%; right: 0; transform: rotate(2deg); z-index: 2; }
+.win-card-lab { --bar: var(--cyan); bottom: 2%; left: 8%; transform: rotate(-1.5deg); z-index: 3; }
+.win-options { display: grid; gap: 7px; margin-top: 10px; }
+.win-option { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 2px solid var(--ink); border-radius: 8px; font-size: 13px; font-weight: 800; background: var(--white); }
+.win-option.is-picked { background: var(--yellow-light); }
+.win-option i { width: 12px; height: 12px; flex: 0 0 auto; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); }
+.win-option.is-picked i { background: var(--pink); }
+.win-meter { display: grid; gap: 5px; margin-top: 8px; font-size: 12px; font-weight: 800; }
+.win-meter span { display: block; height: 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--white); overflow: hidden; }
+.win-meter span::after { content: ""; display: block; height: 100%; width: var(--fill, 50%); background: var(--pink); }
+.sparkle { position: absolute; width: var(--size, 34px); height: var(--size, 34px); color: var(--white); z-index: 4; }
+.sparkle-a { --size: 40px; top: 0; right: 8%; }
+.sparkle-b { --size: 26px; bottom: 18%; right: 4%; color: var(--yellow); }
+.sparkle-c { --size: 30px; top: 40%; left: -2%; }
+
+/* Ponsel */
+@media (max-width: 1020px) {
+  .win-stack { min-height: 430px; }
+}
+@media (max-width: 760px) {
+  .workspace-shell { padding: 8px; }
+  .app-header { margin-bottom: 8px; }
+  .workspace-content { padding: 0 16px 110px; }
+  .workspace-content::before { margin: 0 -16px 22px; }
+  .student-nav-mobile { border: 0; border-top: 2px solid var(--ink); background: var(--white); min-height: 72px; }
+  .student-nav-mobile .student-nav-item { border-width: 2px; }
+  .student-nav-mobile .student-nav-item[aria-current="page"] { border-color: var(--ink); background: var(--yellow); }
+  .featured-quest { grid-template-columns: 1fr; grid-template-rows: 26px auto auto; }
+  .featured-quest > .featured-illustration { order: 0; grid-row: 2; border-width: 0 0 2px; min-height: 150px; }
+  .featured-quest > .featured-copy { grid-row: 3; }
+  .lesson-panel, .result-panel { grid-template-columns: 1fr; grid-template-rows: 26px auto auto; }
+  .lesson-panel > .lesson-illustration, .result-panel > .result-copy { grid-row: 2; border-width: 0 0 2px; }
+  .lesson-panel > .lesson-content, .result-panel > .answer-area { grid-row: 3; }
+  .win-stack { min-height: 500px; margin: 0 -6px; }
+  .win-card-predict { top: 27%; }
+  .win-card-lab { bottom: 0; }
+  .win-card { width: min(270px, 80%); }
+  .win-card-quest { left: 0; }
+  .win-card-lab { left: 4%; }
+  .auth-page { padding: 8px; }
+  .welcome-copy h1 { text-shadow: 2px 2px 0 var(--ink); }
+}
+
+/* Perbaikan susunan jendela: bar judul selalu selebar panel, judul dan slider tidak menempel tepi. */
+.lab-visual::before, .wardrobe-preview::before, .collection-section::before { justify-self: stretch; }
+.lab-controls h2 { margin: 18px 20px 12px; }
+.lab-controls input[type="range"] { width: calc(100% - 40px); box-sizing: border-box; }
+.lab-relations > :first-child { margin-top: 16px; }
+textarea, input:not([type="radio"]):not([type="checkbox"]):not([type="range"]) { max-width: 100%; box-sizing: border-box; }
+.result-panel textarea { width: 100%; min-height: 96px; }
+::placeholder { color: #6b5a8f; opacity: 1; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.wardrobe-tabs { margin: 16px 20px 0; }
+.collection-section > :first-child, .teacher-section > :first-child { margin-top: 16px; }
+.teacher-table-wrap { width: calc(100% - 40px); }
+.teacher-overview > * { margin-left: 20px; margin-right: 20px; }
+.teacher-metrics div { padding: 10px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--cyan-light); }
+.teacher-overview > :first-child { margin-top: 16px; }
+.teacher-overview .science-note { margin-top: 12px; margin-bottom: 16px; }
+.admin-world-form, .admin-reward-form, .progress-metric-grid > div, .student-stat-strip, .shortcut-card, .classroom-list li, .onboarding-world-list > div, .admin-review-details { border: 2px solid var(--ink); border-radius: 10px; }
+.progress-metric-grid > div:nth-child(odd) { background: var(--cyan-light); }
+.progress-metric-grid > div:nth-child(even) { background: var(--pink-light); }
+.admin-error-banner { border-left-width: 2px; border: 2px solid var(--ink); border-radius: 10px; background: var(--pink-light); }
+
+/* Karakter 2D kartun. Gerak hanya untuk membuatnya terasa hidup (napas, kedip, melambai) dan berhenti saat gerak dikurangi. */
+.avatar-stage { display: grid; place-items: center; padding: 12px 8px 4px; border: 2px solid var(--ink); border-radius: 12px; background: var(--pink-light); }
+.wardrobe-preview > .avatar-stage { margin: 18px 20px 0; }
+.avatar-fig { display: block; width: 100%; max-width: 280px; height: auto; max-height: 360px; overflow: visible; }
+.onboarding-choice .avatar-stage { width: 100%; max-width: 220px; border-width: 0; background: transparent; }
+.onboarding-choice .avatar-fig { max-height: 200px; }
+.avatar-fig .av-body, .avatar-fig .av-head, .avatar-fig .av-eyes, .avatar-fig .av-wave { transform-box: view-box; }
+.av-body { animation: av-bob 3.2s ease-in-out infinite; transform-origin: 120px 304px; }
+.av-head { animation: av-bob 3.2s ease-in-out infinite; animation-delay: .15s; transform-origin: 120px 170px; }
+.av-eyes { animation: av-blink 4.6s infinite; transform-origin: 120px 112px; }
+.av-wave { animation: av-wave 2.6s ease-in-out infinite; transform-origin: 150px 196px; }
+@keyframes av-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes av-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes av-wave { 0%, 55%, 100% { transform: rotate(0); } 65% { transform: rotate(-32deg); } 75% { transform: rotate(-12deg); } 85% { transform: rotate(-32deg); } }
+@media (prefers-reduced-motion: reduce) { .av-body, .av-head, .av-eyes, .av-wave { animation: none; } }
+.lab-visual .scene-stage { background: linear-gradient(180deg, #6fd0ff 0%, #b9e8ff 55%, #e4f7ff 100%); }
+
+.avatar-fig { max-height: 380px; }
+
+/* Ilustrasi tanaman: tumbuh sekali saat muncul, lalu bergoyang pelan. Matahari bernapas pelan agar terasa hangat. */
+.plant-illustration { color: var(--ink); overflow: visible; }
+.pi-plant { transform-box: view-box; transform-origin: 89px 112px; animation: pi-grow 1.1s cubic-bezier(.2,.8,.3,1) both, pi-sway 4.5s 1.1s ease-in-out infinite; }
+.pi-sun { transform-box: view-box; transform-origin: 137px 30px; animation: pi-breathe 3.6s ease-in-out infinite; }
+@keyframes pi-grow { from { transform: scale(.55, .2); } to { transform: scale(1); } }
+@keyframes pi-sway { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
+@keyframes pi-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .pi-plant, .pi-sun { animation: none; } }

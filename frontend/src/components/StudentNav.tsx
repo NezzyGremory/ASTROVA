@@ -1,14 +1,14 @@
 "use client";
 
-export type StudentSection = "home" | "explore" | "lab" | "progress" | "collection" | "profile";
+import type { ReactNode } from "react";
 
-const items: Array<{ id: StudentSection; label: string; icon: string }> = [
-  { id: "home", label: "Beranda", icon: "M3.5 10.5 12 3.8l8.5 6.7v9.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3z M9 21v-7h6v7" },
-  { id: "explore", label: "Jelajah", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z" },
-  { id: "lab", label: "Lab", icon: "M9 3h6M10 3v6l-5.2 9a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9V3M7 15h10" },
-  { id: "progress", label: "Progres", icon: "M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V9" },
-  { id: "collection", label: "Koleksi", icon: "M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z M4.5 7.8l7.5 4.3 7.5-4.3M12 12v8" },
-  { id: "profile", label: "Profil", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4.5 20a7.5 7.5 0 0 1 15 0" },
+export type StudentSection = "home" | "explore" | "collection" | "profile";
+
+const items: Array<{ id: StudentSection; label: string; icon: ReactNode }> = [
+  { id: "home", label: "Beranda", icon: <><path d="M3.5 10.8 12 3.8l8.5 7v9a1.4 1.4 0 0 1-1.4 1.4H4.9a1.4 1.4 0 0 1-1.4-1.4z" fill="currentColor" fillOpacity=".22" /><path d="M9.5 21v-6.5h5V21" /></> },
+  { id: "explore", label: "Jelajah", icon: <><circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity=".22" /><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z" fill="currentColor" /></> },
+  { id: "collection", label: "Koleksi", icon: <path d="m12 3.2 2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.600 6.700 19.500l1.100-5.900L3.400 9.500l6-.8z" fill="currentColor" fillOpacity=".28" /> },
+  { id: "profile", label: "Profil", icon: <><circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity=".22" /><circle cx="9" cy="10" r=".9" fill="currentColor" /><circle cx="15" cy="10" r=".9" fill="currentColor" /><path d="M8 14.300c1 1.600 2.400 2.300 4 2.300s3-.7 4-2.300" /></> },
 ];
 
 export function StudentNav({ active, onSelect, className = "" }: { active: StudentSection; onSelect: (section: StudentSection) => void; className?: string }) {
@@ -17,14 +17,12 @@ export function StudentNav({ active, onSelect, className = "" }: { active: Stude
       {items.map((item) => (
         <button
           aria-current={active === item.id ? "page" : undefined}
-          className="student-nav-item"
+          className={`student-nav-item nav-${item.id}`}
           key={item.id}
           onClick={() => onSelect(item.id)}
           type="button"
         >
-          <svg aria-hidden="true" fill="none" height="22" viewBox="0 0 24 24" width="22">
-            <path d={item.icon} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-          </svg>
+          <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="24">{item.icon}</svg>
           <span>{item.label}</span>
         </button>
       ))}

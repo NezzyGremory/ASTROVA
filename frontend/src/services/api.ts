@@ -24,6 +24,7 @@ type ApiQuest = {
   summary: string;
   learning_objective: string;
   presentation_mode: Quest["presentation_mode"];
+  lab_kind: Quest["lab_kind"];
   curriculum_phase: string;
   grade_band: string;
   world?: { slug: string; title: string };
@@ -48,6 +49,7 @@ function mapQuest(quest: ApiQuest): Quest {
     summary: quest.summary,
     learning_objective: quest.learning_objective,
     presentation_mode: quest.presentation_mode,
+    lab_kind: quest.lab_kind,
     curriculum_phase: quest.curriculum_phase,
     grade_band: quest.grade_band,
     world_slug: quest.world?.slug ?? "",
@@ -177,6 +179,7 @@ export async function createAdminQuest(input: {
   summary: string;
   learning_objective: string;
   presentation_mode: Quest["presentation_mode"];
+  lab_kind: Quest["lab_kind"];
   curriculum_phase: string;
   grade_band: string;
   prompt: string;

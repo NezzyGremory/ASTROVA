@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/fredoka";
+import "@fontsource-variable/nunito";
 import "./globals.css";
+import "./theme.css";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 
 export const metadata: Metadata = {
@@ -9,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7139C8",
+  themeColor: "#7B2FF7",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -10,15 +10,14 @@ Alur siswa mengikuti **Lihat → Jelajahi → Pahami**. Pada quest yang melibatk
 
 ## 2. Navigasi siswa
 
-Navigasi utama maksimal lima tujuan, dengan label dan ikon yang selalu jelas:
+Navigasi utama berisi empat tujuan, sesuai `design/ASTROVA-UI-UX-REFERENCE.svg` (acuan terbaru):
 
-1. **Beranda:** lanjutkan satu quest yang disarankan, pintasan lab, dan ringkasan progres.
+1. **Beranda:** satu quest berikutnya dan satu tombol "Lanjutkan quest"; progres singkat; tugas guru bila ada.
 2. **Jelajah:** peta dunia, detail dunia, daftar quest.
-3. **Lab:** pustaka simulasi MVP dan eksperimen aktif.
-4. **Koleksi:** avatar, pakaian, aksesori, trofi, dan achievement.
-5. **Profil:** progres belajar, pengaturan, bantuan akun.
+3. **Koleksi:** lencana, barang, dan catatan belajar.
+4. **Profil:** avatar dan pakaian, gabung kelas.
 
-Di layar lebar, tujuan yang sama dapat tampil di sidebar. Pada ponsel, gunakan navigasi bawah dengan target sentuh besar. Hindari menu siswa yang bercabang dalam.
+Virtual Lab bukan menu. Lab dibuka dari quest yang memakainya (Kenali → Coba → Pahami). Di layar lebar tujuan ini tampil di sidebar; di ponsel di navigasi bawah dengan target sentuh besar.
 
 ## 3. Inventaris layar siswa
 

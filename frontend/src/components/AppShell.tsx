@@ -3,6 +3,9 @@
 import dynamic from "next/dynamic";
 import { FormEvent, useState } from "react";
 import { Brand } from "@/components/Brand";
+import AvatarPreview from "@/features/avatar/AvatarPreview";
+import { itemSwatch } from "@/features/three/avatarLook";
+import { describeRun, MAX_DAYS, MIN_DAYS, modelHeightCm } from "@/lib/plantModel";
 import { StudentNav, StudentSection } from "@/components/StudentNav";
 import {
   adminDashboard,
@@ -49,12 +52,12 @@ import type {
   World,
 } from "@/types/api";
 
-const AvatarPreview = dynamic(() => import("@/features/avatar/AvatarPreview"), {
+const PlantLab3D = dynamic(() => import("@/features/lab/PlantLab3D"), {
   ssr: false,
-  loading: () => <div className="avatar-loading" aria-label="Menyiapkan pratinjau avatar" />,
+  loading: () => <div className="avatar-loading" role="status">Menyiapkan lab 3D…</div>,
 });
 
-type Screen = "welcome" | "login" | "onboarding" | StudentSection | "world" | "quest" | "result" | "teacher" | "admin";
+type Screen = "welcome" | "login" | "onboarding" | StudentSection | "lab" | "progress" | "world" | "quest" | "result" | "teacher" | "admin";
 type LightLevel = SimulationObservation["light_level"];
 const starterAvatar: AvatarConfig = {
   presentation: "explorer",
@@ -96,6 +99,10 @@ function downloadTeacherReport(dashboard: TeacherDashboard) {
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+function Sparkle({ className }: { className: string }) {
+  return <svg aria-hidden="true" className={`sparkle ${className}`} viewBox="0 0 24 24"><path d="M12 1c.9 6.2 4.8 10.1 11 11-6.2.9-10.1 4.8-11 11-.9-6.200-4.800-10.100-11-11C7.200 11.100 11.100 7.200 12 1Z" fill="currentColor" stroke="#2A1458" strokeLinejoin="round" strokeWidth="1.4" /></svg>;
+}
+
 function Welcome({ onLogin }: { onLogin: (role: "student" | "teacher" | "admin") => void }) {
   return (
     <main className="welcome-screen">
@@ -105,51 +112,33 @@ function Welcome({ onLogin }: { onLogin: (role: "student" | "teacher" | "admin")
       </header>
       <section className="welcome-hero" aria-labelledby="welcome-title">
         <div className="welcome-copy">
-          <p className="welcome-kicker">A Universe of Discovery</p>
+          <p className="welcome-kicker">Lihat. Coba. Pahami.</p>
           <h1 id="welcome-title">Sains terasa dekat saat kamu bisa mencobanya.</h1>
-          <p>Lihat fenomena, buat prediksi, lalu amati sendiri lewat quest dan simulasi sains.</p>
+          <p>Tebak dulu, coba di lab 3D, lalu temukan alasannya.</p>
           <div className="welcome-actions">
             <button className="welcome-primary" onClick={() => onLogin("student")} type="button">Masuk sebagai siswa</button>
             <button className="welcome-secondary" onClick={() => onLogin("teacher")} type="button">Saya guru</button>
           </div>
         </div>
-        <div className="phone-stage" aria-label="Pratinjau layar ASTROVA">
-          <svg className="flat-waves" viewBox="0 0 900 520" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="#7139C8" d="M0 90C160 155 285 54 444 103c177 55 281 78 456 18v399H0Z" />
-            <path fill="#9569E8" d="M0 388c164-80 292-10 442 44 164 60 304 29 458-41v129H0Z" />
-            <path fill="#241443" d="M0 474c180-51 302-21 458 15 151 34 297 24 442-12v43H0Z" />
-            <circle cx="60" cy="245" r="11" fill="#DCCBFF" />
-            <circle cx="839" cy="181" r="16" fill="#DCCBFF" />
-          </svg>
-          <div className="phone-row" aria-hidden="true">
-            <div className="phone phone-side">
-              <div className="phone-screen">
-                <span className="phone-brand">ASTROVA</span>
-                <h2>Mulai dari rasa ingin tahu.</h2>
-                <p>Lihat. Jelajahi. Pahami.</p>
-                <PlantIllustration />
-                <span className="phone-caption">Quest sains</span>
-              </div>
+        <div className="win-stack" aria-hidden="true">
+          <Sparkle className="sparkle-a" />
+          <Sparkle className="sparkle-b" />
+          <Sparkle className="sparkle-c" />
+          <div className="win-card win-card-quest">
+            <div className="win-card-bar"><span>Quest</span><span>1 / 3</span></div>
+            <div className="win-card-body"><h2>Cahaya untuk Tumbuh</h2><p>Nature World</p><PlantIllustration /></div>
+          </div>
+          <div className="win-card win-card-predict">
+            <div className="win-card-bar"><span>Tebakan</span><span>2 / 3</span></div>
+            <div className="win-card-body"><h2>Cahaya dibuat redup. Apa yang berubah?</h2>
+              <div className="win-options"><span className="win-option is-picked"><i />Cahaya untuk fotosintesis berkurang</span><span className="win-option"><i />Tidak ada yang berubah</span></div>
             </div>
-            <div className="phone phone-center">
-              <div className="phone-screen">
-                <span className="phone-brand">ASTROVA</span>
-                <p className="phone-greeting">Halo, Bintang!</p>
-                <h2>Apa yang ingin kamu temukan hari ini?</h2>
-                <div className="phone-quest"><strong>Quest belajar</strong><span>Cahaya untuk tumbuh</span><small>Nature World</small></div>
-                <PlantIllustration />
-                <span className="phone-caption">Pratinjau layar</span>
-              </div>
-            </div>
-            <div className="phone phone-side">
-              <div className="phone-screen">
-                <span className="phone-brand">ASTROVA</span>
-                <h2>Pilih dunia</h2>
-                <p>Mulai dari topik yang ingin kamu amati.</p>
-                <div className="phone-world"><strong>Nature World</strong><span>Tumbuhan dan alam</span></div>
-                <div className="phone-world"><strong>Space Explorer</strong><span>Bumi dan benda langit</span></div>
-                <span className="phone-caption">Pratinjau layar</span>
-              </div>
+          </div>
+          <div className="win-card win-card-lab">
+            <div className="win-card-bar"><span>Lab 3D</span><span>3 / 3</span></div>
+            <div className="win-card-body"><h2>Coba sendiri</h2>
+              <div className="win-meter"><span style={{ ["--fill" as string]: "35%" }} />Cahaya redup</div>
+              <div className="win-meter"><span style={{ ["--fill" as string]: "80%" }} />Air cukup</div>
             </div>
           </div>
         </div>
@@ -160,10 +149,22 @@ function Welcome({ onLogin }: { onLogin: (role: "student" | "teacher" | "admin")
 }
 
 function PlantIllustration() {
+  const rays = Array.from({ length: 8 }, (_, index) => {
+    const angle = (index / 8) * Math.PI * 2;
+    return <path d={`M${137 + Math.cos(angle) * 21} ${30 + Math.sin(angle) * 21}L${137 + Math.cos(angle) * 28} ${30 + Math.sin(angle) * 28}`} key={index} stroke="#FFB000" strokeLinecap="round" strokeWidth="3.5" />;
+  });
   return (
-    <svg className="plant-illustration" viewBox="0 0 180 130" fill="none" role="img" aria-label="Ilustrasi tanaman dan cahaya">
-      <circle cx="137" cy="28" r="15" stroke="currentColor" strokeWidth="3" />
-      <path d="M137 47 106 61M89 115V65M89 82C62 82 48 68 49 49c23 0 40 12 40 33ZM89 97c25 0 39-12 39-30-22 0-39 10-39 30ZM64 117h51l-7 12H71z" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="plant-illustration" viewBox="0 0 180 130" role="img" aria-label="Ilustrasi tanaman yang tumbuh karena cahaya matahari">
+      <g className="pi-sun">{rays}<circle cx="137" cy="30" r="15" fill="#FFD93D" stroke="#2A1458" strokeWidth="3" /><path d="M129 25Q132 20 138 20" fill="none" opacity=".7" stroke="#FFFFFF" strokeLinecap="round" strokeWidth="3" /></g>
+      <path d="M124 46 104 60" fill="none" opacity=".75" stroke="#FFE066" strokeLinecap="round" strokeWidth="6" />
+      <g className="pi-plant">
+        <path d="M89 112V64" fill="none" stroke="#2A1458" strokeLinecap="round" strokeWidth="10" />
+        <path d="M89 112V64" fill="none" stroke="#1FA85A" strokeLinecap="round" strokeWidth="5" />
+        <path d="M89 86C62 86 48 72 49 52 72 52 89 64 89 86Z" fill="#2FD27A" stroke="#2A1458" strokeLinejoin="round" strokeWidth="3" />
+        <path d="M89 100c25 0 39-12 39-30-22 0-39 10-39 30Z" fill="#1FB55F" stroke="#2A1458" strokeLinejoin="round" strokeWidth="3" />
+      </g>
+      <path d="M62 114h55l-7 14H69z" fill="#FF63BC" stroke="#2A1458" strokeLinejoin="round" strokeWidth="3" />
+      <rect x="58" y="108" width="63" height="9" rx="4.5" fill="#E5309B" stroke="#2A1458" strokeWidth="3" />
     </svg>
   );
 }
@@ -242,7 +243,7 @@ function OnboardingWizard({
         </div>
         {step === 0 && <div className="onboarding-choice-grid">
           {(["explorer", "explorerine"] as const).map((presentation) => <button aria-pressed={draft.presentation === presentation} className="onboarding-choice" key={presentation} onClick={() => setDraft({ ...draft, presentation })} type="button">
-            <AvatarPreview config={{ ...draft, presentation }} />
+            <AvatarPreview config={{ ...draft, presentation }} staticView />
             <strong>{presentation === "explorer" ? "Karakter laki-laki" : "Karakter perempuan"}</strong>
             <span>Pilih karakter awal. Kamu dapat mengubah tampilannya kapan saja.</span>
           </button>)}
@@ -251,8 +252,8 @@ function OnboardingWizard({
           <AvatarPreview config={draft} />
           <div className="wardrobe-options">
             {[
-              ["outfit-starter", "Jaket Penjelajah", "#7139C8"],
-              ["outfit-garden", "Pakaian Penjaga Tunas", "#4E8D6A"],
+              ["outfit-starter", "Jaket Penjelajah", "#7B2FF7"],
+              ["outfit-garden", "Pakaian Penjaga Tunas", "#2FBF71"],
             ].map(([key, label, color]) => <button aria-pressed={draft.outfit === key} className="wardrobe-option" key={key} onClick={() => setDraft({ ...draft, outfit: key })} type="button"><span className="wardrobe-swatch" style={{ backgroundColor: color }} /><strong>{label}</strong></button>)}
           </div>
           <p className="muted-copy">Semua pakaian awal tersedia tanpa syarat.</p>
@@ -274,11 +275,20 @@ function OnboardingWizard({
   );
 }
 
+function LockIcon() {
+  return <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18"><rect height="10" rx="2" stroke="currentColor" strokeWidth="2" width="14" x="5" y="11" /><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" strokeLinecap="round" strokeWidth="2" /></svg>;
+}
+
+function CheckIcon() {
+  return <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" /></svg>;
+}
+
 function WardrobeView({
   avatar,
   items,
   busy,
   error,
+  notice,
   onApply,
   onJoinClass,
   onRetry,
@@ -287,6 +297,7 @@ function WardrobeView({
   items: StudentCollection["items"];
   busy: boolean;
   error: string;
+  notice: string;
   onApply: (avatar: AvatarConfig) => void;
   onJoinClass: (inviteCode: string) => void;
   onRetry: () => void;
@@ -297,23 +308,33 @@ function WardrobeView({
   const slots: Array<{ id: CollectionItem["slot"]; label: string }> = [
     { id: "hair", label: "Rambut" }, { id: "outfit", label: "Pakaian" }, { id: "shoes", label: "Sepatu" }, { id: "accessory", label: "Aksesori" },
   ];
+  const dirty = (Object.keys(avatar) as Array<keyof AvatarConfig>).some((key) => draft[key] !== avatar[key]);
+  const loadFailed = items.length === 0 && error !== "";
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><p className="section-kicker">Identitas penjelajah</p><h1>Avatar & pakaian</h1><p className="muted-copy">Item khusus terbuka lewat aktivitas belajar.</p></div></div>
-      {error ? <ErrorBlock message={error} onRetry={onRetry} /> : <div className="wardrobe-layout">
-        <section className="wardrobe-preview"><AvatarPreview config={draft} /><p>Pratinjau karakter 3D. Tarik untuk memutar.</p></section>
+      <div className="page-title-row"><div><p className="section-kicker">Identitas penjelajah</p><h1>Avatar & pakaian</h1><p className="muted-copy">Pilih bagian, pilih item, lihat hasilnya di karakter, lalu simpan.</p></div></div>
+      {loadFailed ? <ErrorBlock message={error} onRetry={onRetry} /> : <div className="wardrobe-layout">
+        <section className="wardrobe-preview" aria-label="Pratinjau karakter"><AvatarPreview config={draft} /></section>
         <section className="wardrobe-editor" aria-label="Pengaturan pakaian">
-          <div className="wardrobe-tabs" role="tablist" aria-label="Kategori pakaian">{slots.map((option) => <button aria-selected={slot === option.id} className="wardrobe-tab" key={option.id} onClick={() => setSlot(option.id)} role="tab" type="button">{option.label}</button>)}</div>
-          <div className="wardrobe-options">
+          <div className="wardrobe-tabs" role="tablist" aria-label="Bagian yang diubah">{slots.map((option) => <button aria-selected={slot === option.id} className="wardrobe-tab" key={option.id} onClick={() => setSlot(option.id)} role="tab" type="button">{option.label}</button>)}</div>
+          <div className="wardrobe-options" role="tabpanel">
             {items.filter((item) => item.slot === slot).map((item) => {
               const selected = draft[slot] === item.option_key;
               return <button aria-pressed={selected} className={`wardrobe-option${selected ? " is-selected" : ""}${item.unlocked ? "" : " is-locked"}`} disabled={!item.unlocked} key={item.id} onClick={() => setDraft({ ...draft, [slot]: item.option_key })} type="button">
-                <span className="wardrobe-swatch" aria-hidden="true">{item.unlocked ? "✓" : "🔒"}</span><strong>{item.title}</strong><small>{item.unlocked ? item.is_default ? "Pakaian awal" : "Terbuka" : `Terbuka setelah ${item.quests_required} quest selesai`}</small>
+                <span className="wardrobe-swatch" aria-hidden="true" style={item.unlocked ? { backgroundColor: itemSwatch[item.option_key] ?? "#FFC9E8" } : undefined}>{!item.unlocked ? <LockIcon /> : selected ? <span className="swatch-check"><CheckIcon /></span> : null}</span>
+                <strong>{item.title}</strong>
+                <small>{item.unlocked ? selected ? "Dipakai di pratinjau" : item.is_default ? "Pakaian awal" : "Sudah terbuka" : `Selesaikan ${item.quests_required} quest untuk membuka`}</small>
               </button>;
             })}
           </div>
-          <p className="science-note">Tidak ada loot box atau pembelian acak. Item didapat dari pencapaian belajar.</p>
-          <button className="primary-button" disabled={busy} onClick={() => onApply(draft)} type="button">{busy ? "Menyimpan…" : "Terapkan pakaian"}</button>
+          {error && !loadFailed && <p className="error-message" role="alert">{error}</p>}
+          {notice && <p className="success-message" role="status">{notice}</p>}
+          <p className="muted-copy">{dirty ? "Perubahan belum disimpan." : "Pakaian di pratinjau sama dengan yang tersimpan."}</p>
+          <div className="result-actions">
+            <button className="primary-button" disabled={busy || !dirty} onClick={() => onApply(draft)} type="button">{busy ? "Menyimpan…" : "Simpan pakaian"}</button>
+            <button className="secondary-button" disabled={busy || !dirty} onClick={() => setDraft(avatar)} type="button">Batalkan perubahan</button>
+          </div>
+          <p className="science-note">Item khusus terbuka dari quest yang selesai. Tidak ada pembelian atau hadiah acak.</p>
         </section>
       </div>}
       <section className="teacher-section">
@@ -354,14 +375,14 @@ function ProgressView({ progress, busy, error, onRetry }: { progress: StudentPro
   );
 }
 
-function CollectionView({ collection, busy, error, onRetry }: { collection: StudentCollection | null; busy: boolean; error: string; onRetry: () => void }) {
+function CollectionView({ collection, busy, error, onRetry, onOpenProgress }: { collection: StudentCollection | null; busy: boolean; error: string; onRetry: () => void; onOpenProgress: () => void }) {
   if (busy) return <LoadingBlock label="Memuat koleksimu…" />;
   if (error) return <ErrorBlock message={error} onRetry={onRetry} />;
   if (!collection) return <ErrorBlock message="Koleksi belum tersedia." onRetry={onRetry} />;
 
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><p className="section-kicker">Perjalanan belajarmu</p><h1>Koleksi</h1><p className="muted-copy">Lencana dicatat dari aktivitas belajar yang selesai.</p></div></div>
+      <div className="page-title-row"><div><h1>Koleksi</h1><p className="muted-copy">Lencana dan barang dari quest yang selesai.</p></div><button className="secondary-button" onClick={onOpenProgress} type="button">Catatan belajar</button></div>
       <section className="collection-section" aria-labelledby="achievement-title">
         <div className="section-heading"><div><p className="section-kicker">Pencapaian belajar</p><h2 id="achievement-title">Lencana</h2></div></div>
         {collection.achievements.length === 0 ? <p className="empty-copy">Belum ada lencana yang tersedia.</p> : <ul className="collection-list">{collection.achievements.map((achievement) => <li className="collection-row" key={achievement.id}><span aria-hidden="true" className={`collection-symbol${achievement.unlocked ? " is-unlocked" : ""}`}>{achievement.unlocked ? "A" : "·"}</span><span><strong>{achievement.title}</strong><small>{achievement.description}</small></span><span className="collection-state">{achievement.unlocked ? "Didapat" : "Belum didapat"}</span></li>)}</ul>}
@@ -401,76 +422,57 @@ function ErrorBlock({ message, onRetry }: { message: string; onRetry?: () => voi
   );
 }
 
+function LearningSteps({ current, hasLab }: { current: "kenali" | "coba" | "pahami"; hasLab: boolean }) {
+  const steps = hasLab
+    ? [["kenali", "Kenali"], ["coba", "Coba"], ["pahami", "Pahami"]]
+    : [["kenali", "Kenali"], ["pahami", "Pahami"]];
+  const index = steps.findIndex(([id]) => id === current);
+  return <ol className="learning-steps" aria-label="Langkah belajar">{steps.map(([id, label], position) => <li aria-current={position === index ? "step" : undefined} className={position < index ? "is-done" : position === index ? "is-current" : ""} key={id}><span aria-hidden="true">{position + 1}</span>{label}</li>)}</ol>;
+}
+
 function StudentHome({
   dashboard,
-  avatar,
-  worlds,
-  collection,
   busy,
   error,
   onRetry,
   onOpenQuest,
-  onOpenProgress,
-  onOpenWardrobe,
-  onOpenLab,
   onOpenExplore,
 }: {
   dashboard: StudentDashboard | null;
-  avatar: AvatarConfig;
-  worlds: World[];
-  collection: StudentCollection | null;
   busy: boolean;
   error: string;
   onRetry: () => void;
   onOpenQuest: (quest: Quest) => void;
-  onOpenProgress: () => void;
-  onOpenWardrobe: () => void;
-  onOpenLab: () => void;
   onOpenExplore: () => void;
 }) {
-  if (busy) return <LoadingBlock label="Memuat perjalanan belajarmu…" />;
+  if (busy) return <LoadingBlock label="Memuat petualanganmu…" />;
   if (error) return <ErrorBlock message={error} onRetry={onRetry} />;
-  if (!dashboard) return <ErrorBlock message="Data dashboard belum tersedia." onRetry={onRetry} />;
-
+  if (!dashboard) return <ErrorBlock message="Beranda belum tersedia." onRetry={onRetry} />;
+  const next = dashboard.recommended_quest;
+  const percent = dashboard.total_quests > 0 ? Math.min(100, (dashboard.completed_quests / dashboard.total_quests) * 100) : 0;
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><p className="section-kicker">Ruang belajar sains</p><h1>Halo, {dashboard.nickname}!</h1><p className="muted-copy">Quest yang bisa kamu lanjutkan ada di sini.</p></div><span className="data-tag">Data dari akunmu</span></div>
-      <section className="student-stat-strip" aria-label="Level dan XP">
-        <div><span>Level</span><strong>{dashboard.level}</strong></div>
-        <div><span>XP terkumpul</span><strong>{dashboard.xp} XP</strong></div>
-        <button className="text-link" onClick={onOpenProgress} type="button">Lihat catatan belajar</button>
-      </section>
+      <div className="page-title-row"><div><h1>Halo, {dashboard.nickname}!</h1><p className="muted-copy">Petualangan sainsmu menunggu.</p></div><p className="level-chip">Level {dashboard.level} · {dashboard.xp} XP</p></div>
       <section className="featured-quest" aria-labelledby="featured-title">
         <div className="featured-copy">
-          <p className="section-kicker">Quest yang disarankan</p>
-          {dashboard.recommended_quest ? <>
-            <h2 id="featured-title">{dashboard.recommended_quest.title}</h2>
-            <p>{dashboard.recommended_quest.learning_objective}</p>
-            <button className="primary-button" onClick={() => onOpenQuest(dashboard.recommended_quest!)} type="button">Lanjutkan quest</button>
+          {next ? <>
+            <p className="section-kicker">Quest berikutnya</p>
+            <h2 id="featured-title">{next.title}</h2>
+            <p>{next.summary}</p>
+            <button className="primary-button" onClick={() => onOpenQuest(next)} type="button">Lanjutkan quest</button>
           </> : <>
-            <h2 id="featured-title">Belum ada quest yang tersedia</h2>
-            <p>Guru atau pendamping dapat menambahkan quest setelah materi siap.</p>
+            <h2 id="featured-title">Belum ada quest baru</h2>
+            <p>Quest baru akan muncul di sini.</p>
+            <button className="primary-button" onClick={onOpenExplore} type="button">Lihat dunia sains</button>
           </>}
         </div>
-        <div className="featured-illustration"><PlantIllustration /><span>Prediksi → Eksperimen → Temukan</span></div>
+        <div className="featured-illustration">{next ? <WorldGlyph slug={next.world_slug} /> : <PlantIllustration />}<LearningSteps current="kenali" hasLab={next?.lab_kind === "plant-growth"} /></div>
       </section>
-      <div className="home-columns">
-        <section className="learning-progress" aria-labelledby="progress-title">
-          <div className="section-heading"><div><p className="section-kicker">Perjalanan belajar</p><h2 id="progress-title">Progres aktivitas</h2></div><span className="data-tag">Dari akunmu</span></div>
-          <div className="progress-count"><strong>{dashboard.completed_quests}</strong><span>dari</span><strong>{dashboard.total_quests}</strong><span>quest selesai</span></div>
-          <div className="progress-rail" role="img" aria-label={`${dashboard.completed_quests} dari ${dashboard.total_quests} quest selesai`}><span style={{ width: `${dashboard.total_quests > 0 ? Math.min(100, (dashboard.completed_quests / dashboard.total_quests) * 100) : 0}%` }} /></div>
-          <p className="muted-copy">XP adalah reward aktivitas, bukan ukuran pemahaman.</p>
-        </section>
-        <section className="avatar-panel" aria-label="Pratinjau avatar"><AvatarPreview config={avatar} /><button className="secondary-button" onClick={onOpenWardrobe} type="button">Ubah avatar</button></section>
-      </div>
-      <section className="home-shortcuts" aria-label="Lanjutkan belajar">
-        <button className="shortcut-card" onClick={onOpenLab} type="button"><span>Virtual Science Lab</span><strong>Amati pertumbuhan tanaman</strong><small>Ubah cahaya, air, dan lama pengamatan</small></button>
-        <button className="shortcut-card" onClick={onOpenProgress} type="button"><span>Catatan belajar</span><strong>{dashboard.completed_quests} quest selesai</strong><small>Progres belajar tidak diukur dari XP saja</small></button>
-        <div className="shortcut-card achievement-preview"><span>Pencapaian</span><strong>{collection?.achievements.filter((achievement) => achievement.unlocked).length ?? 0} lencana didapat</strong><small>{collection?.items.filter((item) => item.unlocked && !item.is_default).length ?? 0} item khusus terbuka</small></div>
+      <section className="progress-line" aria-label="Progres quest">
+        <p><strong>{dashboard.completed_quests}</strong> dari <strong>{dashboard.total_quests}</strong> quest selesai</p>
+        <div className="progress-rail" role="img" aria-label={`${dashboard.completed_quests} dari ${dashboard.total_quests} quest selesai`}><span style={{ width: `${percent}%` }} /></div>
       </section>
-      {dashboard.assignments.length > 0 && <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Dari gurumu</p><h2>Tugas kelas</h2></div></div><ul className="assignment-list">{dashboard.assignments.map((assignment) => <li key={assignment.id}><span><strong>{assignment.title}</strong><small>{assignment.quest_title} · {assignment.due_at ? `Batas ${assignment.due_at}` : "Tanpa batas waktu"}</small></span><strong className={assignment.status === "completed" ? "assignment-complete" : "assignment-pending"}>{assignment.status === "completed" ? "Selesai" : "Belum selesai"}</strong></li>)}</ul></section>}
-      <section className="home-worlds"><div className="section-heading"><div><p className="section-kicker">Jelajah</p><h2>Dunia sains</h2></div><button className="text-link" onClick={onOpenExplore} type="button">Lihat semua dunia</button></div><div className="home-world-tags">{worlds.map((world) => <span className={world.available ? "is-ready" : ""} key={world.id}>{world.name}</span>)}</div></section>
-      <section className="teacher-note"><strong>Belajar dengan caramu.</strong><span>Kalau belum yakin, kamu bisa mencoba simulasi lagi.</span></section>
+      {dashboard.assignments.length > 0 && <section className="teacher-section"><div className="section-heading"><h2>Tugas dari gurumu</h2></div><ul className="assignment-list">{dashboard.assignments.map((assignment) => <li key={assignment.id}><span><strong>{assignment.title}</strong><small>{assignment.quest_title} · {assignment.due_at ? `Batas ${assignment.due_at}` : "Tanpa batas waktu"}</small></span><strong className={assignment.status === "completed" ? "assignment-complete" : "assignment-pending"}>{assignment.status === "completed" ? "Selesai" : "Belum selesai"}</strong></li>)}</ul></section>}
     </div>
   );
 }
@@ -487,7 +489,7 @@ function ExploreView({ worlds, busy, error, onRetry, onOpenWorld }: { worlds: Wo
         {worlds.map((world) => <article className="world-row" key={world.id}>
           <div className={`world-symbol world-symbol-${world.slug}`} aria-hidden="true"><WorldGlyph slug={world.slug} /></div>
           <div><h2>{world.name}</h2><p>{world.description}</p></div>
-          <div className="world-card-state"><span>{world.quests_count} quest tersedia</span>{world.available ? <button className="secondary-button" onClick={() => onOpenWorld(world)} type="button">Lihat quest</button> : <span className="world-status">Pratinjau konten · segera hadir</span>}</div>
+          <div className="world-card-state"><span>{world.quests_count} quest tersedia</span>{world.available ? <button className="secondary-button" onClick={() => onOpenWorld(world)} type="button">Lihat quest</button> : <span className="world-status">Segera hadir</span>}</div>
         </article>)}
       </div>
     </div>
@@ -527,81 +529,164 @@ function WorldGlyph({ slug }: { slug: string }) {
   return <span>{glyphs[slug] ?? "S"}</span>;
 }
 
-function QuestView({ quest, prediction, onPrediction, onBegin, busy, error }: { quest: Quest | null; prediction: string; onPrediction: (value: string) => void; onBegin: () => void; busy: boolean; error: string }) {
+const predictionChoices: Array<[string, string]> = [
+  ["less-light", "Cahaya yang tersedia untuk fotosintesis berkurang."],
+  ["roots", "Akar langsung berubah menjadi daun."],
+  ["same", "Tidak ada yang berubah."],
+];
+const presentationLabels: Record<Quest["presentation_mode"], string> = {
+  visualization: "Visualisasi",
+  simulation: "Simulasi",
+  story: "Cerita",
+  analogy: "Analogi",
+  challenge: "Tantangan",
+};
+const lightWords: Record<LightLevel, string> = { low: "redup", medium: "sedang", high: "terang" };
+const waterWords: Record<LightLevel, string> = { low: "sedikit", medium: "cukup", high: "banyak" };
+
+function QuestView({ quest, worldName, prediction, onPrediction, onBegin, busy, error }: { quest: Quest | null; worldName: string; prediction: string; onPrediction: (value: string) => void; onBegin: () => void; busy: boolean; error: string }) {
   if (!quest) return <section className="empty-panel"><h2>Quest belum dipilih</h2><p>Buka dunia yang tersedia untuk memilih quest.</p></section>;
+  const hasLab = quest.lab_kind === "plant-growth";
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><p className="section-kicker">{quest.world_slug}</p><h1>{quest.title}</h1><p className="muted-copy">{quest.learning_objective}</p></div></div>
-      <div className="learning-stepper" aria-label="Langkah belajar"><strong>Kenali</strong><span /><span>Coba</span><span /><span>Temukan</span></div>
+      <LearningSteps current="kenali" hasLab={hasLab} />
+      <div className="page-title-row"><div><p className="section-kicker">{worldName}</p><h1>{quest.title}</h1><p className="muted-copy">Kamu akan belajar: {quest.learning_objective}</p></div></div>
       <section className="lesson-panel">
-        <div className="lesson-illustration"><PlantIllustration /></div>
+        <div className="lesson-illustration">{hasLab ? <PlantIllustration /> : <WorldGlyph slug={quest.world_slug} />}</div>
         <div className="lesson-content">
-          <p className="section-kicker">{quest.presentation_mode} · {quest.curriculum_phase} · Kelas {quest.grade_band}</p>
-          <h2>{quest.summary}</h2>
-          <p>{quest.learning_objective}</p>
-          <fieldset className="prediction-group">
+          <p className="section-kicker">{presentationLabels[quest.presentation_mode]} · Kelas {quest.grade_band}</p>
+          <p className="lead">{quest.summary}</p>
+          {hasLab ? <fieldset className="prediction-group">
             <legend>Menurutmu, apa yang berubah saat cahaya dibuat lebih redup?</legend>
-            {[
-              ["less-light", "Cahaya yang tersedia untuk fotosintesis berkurang."],
-              ["roots", "Akar langsung berubah menjadi daun."],
-              ["same", "Tidak ada yang berubah."],
-            ].map(([value, label]) => <label className={`prediction-choice${prediction === value ? " is-selected" : ""}`} key={value}>
+            {predictionChoices.map(([value, label]) => <label className={`prediction-choice${prediction === value ? " is-selected" : ""}`} key={value}>
               <input checked={prediction === value} name="prediction" onChange={() => onPrediction(value)} type="radio" value={value} />
               <span>{label}</span>
             </label>)}
-          </fieldset>
+          </fieldset> : <p className="science-note">Baca dulu, lalu jawab pertanyaannya.</p>}
           {error && <p className="error-message" role="alert">{error}</p>}
-          <button className="primary-button" disabled={!prediction || busy} onClick={onBegin} type="button">{busy ? "Menyiapkan eksperimen…" : "Coba eksperimen"}</button>
+          <button className="primary-button" disabled={(hasLab && !prediction) || busy} onClick={onBegin} type="button">{hasLab ? "Masuk ke lab" : "Mulai pertanyaan"}</button>
         </div>
       </section>
     </div>
   );
 }
 
-function LabView({ level, water, days, observation, busy, error, onSetLevel, onSetWater, onSetDays, onRetry, onContinue }: {
-  level: LightLevel;
-  water: LightLevel;
-  days: number;
-  observation: SimulationObservation | null;
-  busy: boolean;
-  error: string;
-  onSetLevel: (value: LightLevel) => void;
-  onSetWater: (value: LightLevel) => void;
-  onSetDays: (value: number) => void;
-  onRetry: () => void;
-  onContinue: () => void;
-}) {
+function PlantLabScene({ light, water, heightCm }: { light: LightLevel; water: LightLevel; heightCm: number }) {
+  const rays = { low: 3, medium: 6, high: 10 }[light];
+  const sunRadius = { low: 12, medium: 17, high: 22 }[light];
+  const moisture = { low: 0.2, medium: 0.6, high: 0.95 }[water];
+  const stem = 24 + heightCm * 11;
+  const leaves = Math.max(1, Math.round(heightCm / 2.2));
+  const potTop = 214;
   return (
-    <div className="page-stack">
-      <div className="page-title-row"><div><p className="section-kicker">Virtual Science Lab · Nature World</p><h1>Eksperimen pertumbuhan tanaman</h1><p className="muted-copy">Atur cahaya, air, dan lama pengamatan untuk membandingkan hasil model.</p></div></div>
-      <div className="lab-layout">
-        <div className="lab-visual" aria-label="Model pertumbuhan tanaman"><span className={`light-beam beam-${level}`} aria-hidden="true" /><div className="plant-model" style={{ transform: `scale(${observation ? Math.max(0.72, Math.min(1.35, observation.estimated_height_cm / 8)) : 0.9})` }}><PlantIllustration /></div><span className="plant-height">{observation ? `${observation.estimated_height_cm} cm · perkiraan model` : "Atur kondisi pengamatan"}</span></div>
-        <section className="lab-controls">
-          <h2>Variabel eksperimen</h2>
-          <label className="lab-variable-label">Cahaya</label>
-          <div className="light-options" role="group" aria-label="Tingkat cahaya">
-            {lightOptions.map((option) => <button aria-pressed={level === option.value} className="light-option" disabled={busy} key={option.value} onClick={() => onSetLevel(option.value)} type="button">{option.label}</button>)}
-          </div>
-          <label className="lab-variable-label">Air</label>
-          <div className="light-options" role="group" aria-label="Ketersediaan air">
-            {waterOptions.map((option) => <button aria-pressed={water === option.value} className="light-option" disabled={busy} key={option.value} onClick={() => onSetWater(option.value)} type="button">{option.label}</button>)}
-          </div>
-          <label className="lab-variable-label" htmlFor="duration-days">Lama pengamatan: {days} hari</label>
-          <input disabled={busy} id="duration-days" max={7} min={1} onChange={(event) => onSetDays(Number(event.target.value))} type="range" value={days} />
-          {busy ? <LoadingBlock label="Mengamati perubahan…" /> : error ? <ErrorBlock message={error} onRetry={onRetry} /> : observation ? <div className="observation-result" aria-live="polite"><strong>{observation.observation}</strong><p>{observation.explanation}</p></div> : <p className="empty-copy">Pilih tingkat cahaya untuk memulai pengamatan.</p>}
-          <p className="science-note">Model pembelajaran ini disederhanakan dan bukan prediksi pertumbuhan tanaman nyata.</p>
-          <button className="primary-button" disabled={!observation || busy} onClick={onContinue} type="button">Lihat temuanku</button>
-        </section>
-      </div>
+    <svg className="lab-scene" viewBox="0 0 300 260" role="img" aria-label={`Model tanaman: cahaya ${lightWords[light]}, air ${waterWords[water]}, tinggi sekitar ${heightCm} sentimeter pada model.`}>
+      <g stroke="#FFC21A" strokeWidth="3" strokeLinecap="round" opacity={light === "low" ? 0.55 : 1}>
+        {Array.from({ length: rays }, (_, index) => {
+          const angle = (index / rays) * Math.PI * 2;
+          return <line key={index} x1={246 + Math.cos(angle) * (sunRadius + 6)} y1={44 + Math.sin(angle) * (sunRadius + 6)} x2={246 + Math.cos(angle) * (sunRadius + 15)} y2={44 + Math.sin(angle) * (sunRadius + 15)} />;
+        })}
+      </g>
+      <circle cx="246" cy="44" r={sunRadius} fill="#FFC21A" opacity={light === "low" ? 0.55 : 1} />
+      <path d="M62 236h176" stroke="#29C5F6" strokeWidth="3" strokeLinecap="round" />
+      <path d="M96 214h108l-12 22h-84z" fill="#FFC9E8" stroke="#FF4FB4" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="104" y={potTop - 16} width="92" height="16" fill="#29C5F6" opacity="0.35" />
+      <rect x="104" y={potTop + 20 - 20 * moisture} width="92" height={20 * moisture} fill="#29C5F6" opacity="0.8" transform="translate(0 -1)" />
+      {water === "high" && <path d="M112 236h76" stroke="#29C5F6" strokeWidth="5" strokeLinecap="round" />}
+      <path d={`M150 ${potTop - 14}V${potTop - 14 - stem}`} stroke="#2FBF71" strokeWidth="5" strokeLinecap="round" />
+      {Array.from({ length: leaves }, (_, index) => {
+        const y = potTop - 14 - stem + index * Math.min(26, stem / leaves);
+        const side = index % 2 === 0 ? -1 : 1;
+        return <ellipse key={index} cx={150 + side * 17} cy={y + 8} rx="16" ry="7" fill="#2FBF71" transform={`rotate(${side * -25} ${150 + side * 17} ${y + 8})`} />;
+      })}
+    </svg>
+  );
+}
+
+function VariableBars({ title, rows }: { title: string; rows: Array<{ label: string; height: number; current: boolean }> }) {
+  const max = Math.max(...rows.map((row) => row.height));
+  return (
+    <div className="variable-bars">
+      <h3>{title}</h3>
+      <ul>{rows.map((row) => <li className={row.current ? "is-current" : ""} key={row.label}><span>{row.label}</span><span className="bar-track" aria-hidden="true"><span style={{ width: `${Math.round((row.height / max) * 100)}%` }} /></span><strong>{row.height} cm</strong></li>)}</ul>
     </div>
   );
 }
 
-function ResultView({ quest, reflection, onReflection, attempt, selectedAnswerId, busy, error, onAnswer, onRepeat, onComplete }: { quest: Quest | null; reflection: string; onReflection: (value: string) => void; attempt: AttemptResult | null; selectedAnswerId: number | null; busy: boolean; error: string; onAnswer: (answerId: number, answerValue?: StructuredAnswer) => void; onRepeat: () => void; onComplete: () => void }) {
+function LabView({ level, water, days, recorded, busy, error, prediction, onSetLevel, onSetWater, onSetDays, onRecord, onContinue, onBack }: {
+  level: LightLevel;
+  water: LightLevel;
+  days: number;
+  recorded: SimulationObservation | null;
+  busy: boolean;
+  error: string;
+  prediction: string;
+  onSetLevel: (value: LightLevel) => void;
+  onSetWater: (value: LightLevel) => void;
+  onSetDays: (value: number) => void;
+  onRecord: () => void;
+  onContinue: () => void;
+  onBack: () => void;
+}) {
+  const live = describeRun(level, water, days);
+  const savedIsCurrent = recorded !== null && recorded.light_level === level && recorded.water_level === water && recorded.duration_days === days;
+  const predictionLabel = predictionChoices.find(([value]) => value === prediction)?.[1];
+  const levels: LightLevel[] = ["low", "medium", "high"];
+  return (
+    <div className="page-stack">
+      <LearningSteps current="coba" hasLab />
+      <div className="page-title-row"><div><h1>Coba di lab</h1><p className="muted-copy">Ubah cahaya, air, atau hari. Lihat tanamannya berubah.</p></div></div>
+      <div className="lab-layout">
+        <div className="lab-visual"><PlantLab3D fallback={<PlantLabScene heightCm={live.estimated_height_cm} light={level} water={water} />} heightCm={live.estimated_height_cm} light={level} water={water} /><span className="plant-height">{live.estimated_height_cm} cm · perkiraan model setelah {days} hari</span></div>
+        <section className="lab-controls">
+          <h2>Variabel eksperimen</h2>
+          <fieldset className="lab-fieldset"><legend className="lab-variable-label">Cahaya</legend>
+            <div className="light-options">{lightOptions.map((option) => <button aria-pressed={level === option.value} className="light-option" key={option.value} onClick={() => onSetLevel(option.value)} type="button">{option.label}</button>)}</div>
+          </fieldset>
+          <fieldset className="lab-fieldset"><legend className="lab-variable-label">Air</legend>
+            <div className="light-options">{waterOptions.map((option) => <button aria-pressed={water === option.value} className="light-option" key={option.value} onClick={() => onSetWater(option.value)} type="button">{option.label}</button>)}</div>
+          </fieldset>
+          <label className="lab-variable-label" htmlFor="duration-days">Lama pengamatan: {days} hari</label>
+          <input id="duration-days" max={MAX_DAYS} min={MIN_DAYS} onChange={(event) => onSetDays(Number(event.target.value))} type="range" value={days} />
+          <div className="observation-result" aria-live="polite"><strong>{live.observation}</strong><p>{live.model_note}</p></div>
+          {error && <p className="error-message" role="alert">{error}</p>}
+          {recorded && <p className="lab-saved" role="status">{savedIsCurrent ? "Pengamatan ini sudah tercatat." : `Pengamatan terakhir yang tercatat: ${recorded.observation}`}</p>}
+          {predictionLabel && <p className="muted-copy">Prediksimu: “{predictionLabel}”</p>}
+          <div className="result-actions">
+            <button className="secondary-button" disabled={busy || savedIsCurrent} onClick={onRecord} type="button">{busy ? "Mencatat…" : "Catat pengamatan"}</button>
+            <button className="primary-button" disabled={!recorded || busy} onClick={onContinue} type="button">Lihat temuanku</button>
+          </div>
+          {!recorded && <p className="muted-copy">Catat satu pengamatan dulu.</p>}
+          <button className="text-link" onClick={onBack} type="button">Ubah prediksi</button>
+        </section>
+      </div>
+      <section className="lab-relations" aria-label="Hubungan variabel dan hasil">
+        <div className="section-heading"><div><p className="section-kicker">Hubungan variabel dan hasil</p><h2>Apa yang berubah?</h2></div></div>
+        <div className="variable-bars-grid">
+          <VariableBars title="Cahaya (air dan hari tetap)" rows={levels.map((value) => ({ label: lightOptions.find((option) => option.value === value)!.label, height: modelHeightCm(value, water, days), current: value === level }))} />
+          <VariableBars title="Air (cahaya dan hari tetap)" rows={levels.map((value) => ({ label: waterOptions.find((option) => option.value === value)!.label, height: modelHeightCm(level, value, days), current: value === water }))} />
+          <VariableBars title="Hari (cahaya dan air tetap)" rows={[1, 3, 5, 7].map((value) => ({ label: `${value} hari`, height: modelHeightCm(level, water, value), current: value === days }))} />
+        </div>
+      </section>
+      <section className="lab-record">
+        <details className="model-limits">
+          <summary>Batas model ini</summary>
+          <ul>
+            <li>Angkanya dari rumus sederhana, bukan hasil mengukur tanaman nyata.</li>
+            <li>Tanaman nyata juga dipengaruhi jenis tanaman, suhu, karbon dioksida, dan nutrisi.</li>
+            <li>Air “banyak” memberi hasil lebih rendah dari “cukup”, karena tanah yang tergenang membuat akar kekurangan udara.</li>
+          </ul>
+        </details>
+      </section>
+    </div>
+  );
+}
+
+function ResultView({ quest, recorded, reflection, onReflection, attempt, selectedAnswerId, busy, error, onAnswer, onRepeat, onComplete }: { quest: Quest | null; recorded: SimulationObservation | null; reflection: string; onReflection: (value: string) => void; attempt: AttemptResult | null; selectedAnswerId: number | null; busy: boolean; error: string; onAnswer: (answerId: number, answerValue?: StructuredAnswer) => void; onRepeat: () => void; onComplete: () => void }) {
   const [matches, setMatches] = useState<Record<string, string>>({});
   const [order, setOrder] = useState<string[]>(() => quest?.question?.ordering_items ?? []);
   if (!quest?.question) return <section className="empty-panel"><h2>Belum ada pertanyaan untuk quest ini</h2><p>Guru dapat menambahkan pertanyaan setelah materi ditinjau.</p></section>;
   const question = quest.question;
+  const hasLab = quest.lab_kind === "plant-growth";
   const structured = question.question_type === "matching" || question.question_type === "ordering";
   const submissionId = question.options[0]?.id;
   const questionLabels: Record<QuestionType, string> = {
@@ -621,24 +706,25 @@ function ResultView({ quest, reflection, onReflection, attempt, selectedAnswerId
   };
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><p className="section-kicker">Hasil percobaan</p><h1>Temuanmu</h1><p className="muted-copy">Baca penjelasan, lalu cek pemahamanmu.</p></div></div>
+      <LearningSteps current="pahami" hasLab={hasLab} />
+      <div className="page-title-row"><div><h1>{hasLab ? "Temuanmu" : quest.title}</h1><p className="muted-copy">Jawab untuk menemukan penjelasannya.</p></div></div>
       <section className="result-panel">
-        <div className="result-copy"><h2>{quest.learning_objective}</h2><p>Hasil simulasi berasal dari layanan pembelajaran dan menjelaskan model yang dipakai.</p></div>
+        <div className="result-copy"><h2>{quest.learning_objective}</h2>{hasLab && recorded ? <p>Pengamatanmu: {recorded.observation}</p> : <p>{quest.summary}</p>}</div>
         <div className="answer-area">
-          <label className="reflection-label" htmlFor="experiment-reflection">Apa yang kamu pelajari dari perubahan cahaya dan air?</label>
+          <label className="reflection-label" htmlFor="experiment-reflection">{hasLab ? "Apa yang kamu pelajari dari perubahan cahaya dan air?" : "Apa yang kamu pelajari dari quest ini?"}</label>
           <textarea id="experiment-reflection" maxLength={400} onChange={(event) => onReflection(event.target.value)} placeholder="Tuliskan pengamatanmu dengan kalimatmu sendiri." value={reflection} />
           <p className="section-kicker">{questionLabels[question.question_type]}</p>
           {question.scenario_text && <div className="question-scenario"><strong>Situasi</strong><p>{question.scenario_text}</p></div>}
           {question.image_url && <img className="question-image" src={question.image_url} alt={`Gambar untuk pertanyaan: ${question.prompt}`} />}
           <h2>{question.prompt}</h2>
           {question.question_type === "matching" ? <div className="matching-list">{question.matching_left.map((left) => <label className="matching-row" key={left}><strong>{left}</strong><select aria-label={`Pasangan untuk ${left}`} disabled={busy} onChange={(event) => setMatches({ ...matches, [left]: event.target.value })} value={matches[left] ?? ""}><option value="">Pilih pasangan</option>{question.matching_options.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>)}</div>
-            : question.question_type === "ordering" ? <ol className="ordering-list">{order.map((item, index) => <li key={item}><span>{item}</span><div><button aria-label={`Pindahkan ${item} ke atas`} className="secondary-button" disabled={busy || index === 0} onClick={() => moveOrder(index, -1)} type="button">↑</button><button aria-label={`Pindahkan ${item} ke bawah`} className="secondary-button" disabled={busy || index === order.length - 1} onClick={() => moveOrder(index, 1)} type="button">↓</button></div></li>)}</ol>
+            : question.question_type === "ordering" ? <ol className="ordering-list">{order.map((item, index) => <li key={item}><span>{item}</span><div><button aria-label={`Pindahkan ${item} ke atas`} className="secondary-button" disabled={busy || index === 0} onClick={() => moveOrder(index, -1)} type="button"><svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18"><path d="m6 15 6-6 6 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" /></svg></button><button aria-label={`Pindahkan ${item} ke bawah`} className="secondary-button" disabled={busy || index === order.length - 1} onClick={() => moveOrder(index, 1)} type="button"><svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18"><path d="m6 9 6 6 6-6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" /></svg></button></div></li>)}</ol>
               : <div className="answer-list">{question.options.map((option) => <button aria-pressed={selectedAnswerId === option.id} className="answer-option" disabled={busy} key={option.id} onClick={() => onAnswer(option.id)} type="button">{option.text}</button>)}</div>}
           {structured && <button className="primary-button structured-submit" disabled={busy || !submissionId || (question.question_type === "matching" ? question.matching_left.some((left) => !matches[left]) : order.length < 3)} onClick={() => { if (submissionId) onAnswer(submissionId, question.question_type === "matching" ? { matches } : { order }); }} type="button">Periksa susunan</button>}
           {busy && <LoadingBlock label="Memeriksa jawaban…" />}
           {error && <ErrorBlock message={error} onRetry={() => { if (selectedAnswerId !== null) onAnswer(selectedAnswerId, question.question_type === "matching" ? { matches } : question.question_type === "ordering" ? { order } : undefined); }} />}
           {attempt && <div className={`attempt-feedback${attempt.correct ? " is-correct" : ""}`} aria-live="polite"><strong>{attempt.correct ? "Jawaban diterima" : "Coba lagi"}</strong><p>{attempt.feedback}</p>{attempt.correct && <p>XP yang diberikan server: {attempt.xp_awarded}</p>}</div>}
-          <div className="result-actions"><button className="primary-button" disabled={!attempt?.correct} onClick={onComplete} type="button">Selesaikan quest</button><button className="secondary-button" disabled={!attempt?.correct} onClick={onRepeat} type="button">Ulangi simulasi</button></div>
+          <div className="result-actions"><button className="primary-button" disabled={!attempt?.correct} onClick={onComplete} type="button">Selesaikan quest</button>{hasLab && <button className="secondary-button" disabled={!attempt?.correct} onClick={onRepeat} type="button">Ulangi simulasi</button>}</div>
         </div>
       </section>
     </div>
@@ -659,6 +745,7 @@ function TeacherHome({ dashboard, busy, error, onRetry, onCreateClassroom, onRen
   const [assignmentTitle, setAssignmentTitle] = useState("");
   const [assignmentQuest, setAssignmentQuest] = useState("");
   const [assignmentDue, setAssignmentDue] = useState("");
+  const [teacherTab, setTeacherTab] = useState<"siswa" | "kelas">("siswa");
   if (busy && !dashboard) return <LoadingBlock label="Memuat ringkasan kelas…" />;
   if (error && !dashboard) return <ErrorBlock message={error} onRetry={onRetry} />;
   if (!dashboard) return <ErrorBlock message="Ringkasan kelas belum tersedia." onRetry={onRetry} />;
@@ -676,6 +763,8 @@ function TeacherHome({ dashboard, busy, error, onRetry, onCreateClassroom, onRen
         </dl>
         <p className="science-note">XP menunjukkan aktivitas gamifikasi, bukan ukuran penguasaan materi.</p>
       </section>
+      <TabBar label="Bagian ruang guru" tabs={[{ id: "siswa", label: "Siswa & laporan" }, { id: "kelas", label: "Kelas & tugas" }]} active={teacherTab} onSelect={setTeacherTab} />
+      {teacherTab === "kelas" && <>
       <section className="teacher-section">
         <div className="section-heading"><div><p className="section-kicker">Kelola kelas</p><h2>Buat kelas baru</h2></div></div>
         <form className="teacher-inline-form" onSubmit={(event) => { event.preventDefault(); onCreateClassroom(className.trim()); setClassName(""); }}>
@@ -695,6 +784,8 @@ function TeacherHome({ dashboard, busy, error, onRetry, onCreateClassroom, onRen
         </form> : <p className="empty-copy">{dashboard.classroom_id ? "Belum ada quest yang bisa ditugaskan. Konten akan tersedia setelah diterbitkan." : "Buat atau pilih kelas terlebih dahulu untuk memberikan tugas."}</p>}
         {dashboard.assignments.length > 0 && <ul className="assignment-list">{dashboard.assignments.map((assignment) => <li key={assignment.id}><span><strong>{assignment.title}</strong><small>{assignment.quest_title} · {assignment.due_at ? `Batas ${assignment.due_at}` : "Tanpa batas waktu"}</small></span><strong>{assignment.completed_students}/{assignment.students_count} selesai</strong></li>)}</ul>}
       </section>
+      </>}
+      {teacherTab === "siswa" && <>
       <section className="teacher-section">
         <div className="section-heading"><div><p className="section-kicker">Perkembangan siswa</p><h2>Aktivitas kelas</h2></div><button className="secondary-button" disabled={!dashboard.students.length} onClick={() => downloadTeacherReport(dashboard)} type="button">Unduh laporan CSV</button></div>
         {dashboard.students.length ? <div className="teacher-table-wrap"><table className="teacher-table"><thead><tr><th>Siswa</th><th>Quest</th><th>Kuis</th><th>Jawaban benar</th><th>XP</th></tr></thead><tbody>{dashboard.students.map((student) => <tr key={student.id}><td>{student.nickname}</td><td>{student.quests_completed}/{student.quests_total}</td><td>{student.quiz_attempts}</td><td>{student.correct_answers}</td><td>{student.xp}</td></tr>)}</tbody></table></div> : <p className="empty-copy">Belum ada siswa di kelas ini. Bagikan kode kelas untuk mengundang mereka.</p>}
@@ -707,8 +798,13 @@ function TeacherHome({ dashboard, busy, error, onRetry, onCreateClassroom, onRen
         <div className="section-heading"><div><p className="section-kicker">Konsep yang perlu didampingi</p><h2>Tinjau jawaban kelas</h2></div></div>
         {dashboard.difficult_concepts.length ? <ul className="progress-history">{dashboard.difficult_concepts.map((concept) => <li key={`${concept.quest_title}-${concept.prompt}`}><span><strong>{concept.quest_title}</strong><small>{concept.prompt}</small></span><strong>{concept.incorrect_answers} percobaan belum tepat</strong></li>)}</ul> : <p className="empty-copy">Belum ada konsep yang perlu ditinjau dari percobaan siswa.</p>}
       </section>
+      </>}
     </div>
   );
+}
+
+function TabBar<T extends string>({ label, tabs, active, onSelect }: { label: string; tabs: Array<{ id: T; label: string }>; active: T; onSelect: (id: T) => void }) {
+  return <div className="tab-bar" role="tablist" aria-label={label}>{tabs.map((tab) => <button aria-selected={active === tab.id} className="tab-bar-item" key={tab.id} onClick={() => onSelect(tab.id)} role="tab" type="button">{tab.label}</button>)}</div>;
 }
 
 function RenameClassroomForm({ classroomId, name, disabled, onSave }: { classroomId: number; name: string; disabled: boolean; onSave: (classroomId: number, name: string) => void }) {
@@ -736,6 +832,7 @@ function AdminHome({ dashboard, busy, error, onRetry, onCreateQuest, onPublish, 
   const [summary, setSummary] = useState("");
   const [objective, setObjective] = useState("");
   const [presentationMode, setPresentationMode] = useState<Quest["presentation_mode"]>("simulation");
+  const [labKind, setLabKind] = useState<Quest["lab_kind"]>("none");
   const [curriculumPhase, setCurriculumPhase] = useState("Fase C");
   const [gradeBand, setGradeBand] = useState("4–5");
   const [prompt, setPrompt] = useState("");
@@ -746,6 +843,7 @@ function AdminHome({ dashboard, busy, error, onRetry, onCreateQuest, onPublish, 
   const [imageUrl, setImageUrl] = useState("");
   const [scenarioText, setScenarioText] = useState("");
   const [structuredText, setStructuredText] = useState("");
+  const [adminTab, setAdminTab] = useState<"tinjau" | "buat" | "pengguna" | "reward">("tinjau");
   if (busy && !dashboard) return <LoadingBlock label="Memuat panel pengelolaan…" />;
   if (error && !dashboard) return <ErrorBlock message={error} onRetry={onRetry} />;
   if (!dashboard) return <ErrorBlock message="Data pengelolaan belum tersedia." onRetry={onRetry} />;
@@ -754,14 +852,16 @@ function AdminHome({ dashboard, busy, error, onRetry, onCreateQuest, onPublish, 
       <div className="page-title-row"><div><p className="section-kicker">Panel administrator</p><h1>Konten ASTROVA</h1><p className="muted-copy">Kelola dunia dan quest. Konten baru disimpan sebagai draft agar dapat ditinjau sebelum terbit.</p></div></div>
       <section className="progress-metric-grid" aria-label="Ringkasan pengelolaan"><div><span>Pengguna</span><strong>{dashboard.users_count}</strong></div><div><span>Siswa</span><strong>{dashboard.students}</strong></div><div><span>Guru</span><strong>{dashboard.teachers}</strong></div><div><span>Kelas</span><strong>{dashboard.classrooms}</strong></div></section>
       {error && <p className="admin-error-banner" role="alert">{error}</p>}
-      <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Tinjauan konten</p><h2>Dunia belajar</h2></div></div><div className="admin-world-editors">{dashboard.worlds.map((world) => <AdminWorldRule key={world.id} world={world} disabled={busy} onSave={onUpdateWorld} />)}</div></section>
-      <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Authoring</p><h2>Buat quest draft</h2></div></div>
-        <form className="admin-quest-form" onSubmit={(event) => { event.preventDefault(); const lines = structuredText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean); onCreateQuest({ world_slug: worldSlug, title, summary, learning_objective: objective, presentation_mode: presentationMode, curriculum_phase: curriculumPhase, grade_band: gradeBand, prompt, explanation, question_type: questionType, image_url: imageUrl, scenario_text: scenarioText, matching_pairs: lines.map((line) => { const [left, ...right] = line.split("|"); return { left: left?.trim() ?? "", right: right.join("|").trim() }; }), ordering_items: lines, answer_options: answers.filter((answer) => answer.trim()), correct_index: correctIndex }); }}>
+      <TabBar label="Bagian panel administrator" tabs={[{ id: "tinjau", label: "Tinjau konten" }, { id: "buat", label: "Buat quest" }, { id: "pengguna", label: "Pengguna" }, { id: "reward", label: "Reward" }]} active={adminTab} onSelect={setAdminTab} />
+      {adminTab === "tinjau" && <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Tinjauan konten</p><h2>Dunia belajar</h2></div></div><div className="admin-world-editors">{dashboard.worlds.map((world) => <AdminWorldRule key={world.id} world={world} disabled={busy} onSave={onUpdateWorld} />)}</div></section>}
+      {adminTab === "buat" && <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Authoring</p><h2>Buat quest draft</h2></div></div>
+        <form className="admin-quest-form" onSubmit={(event) => { event.preventDefault(); const lines = structuredText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean); onCreateQuest({ world_slug: worldSlug, title, summary, learning_objective: objective, presentation_mode: presentationMode, lab_kind: labKind, curriculum_phase: curriculumPhase, grade_band: gradeBand, prompt, explanation, question_type: questionType, image_url: imageUrl, scenario_text: scenarioText, matching_pairs: lines.map((line) => { const [left, ...right] = line.split("|"); return { left: left?.trim() ?? "", right: right.join("|").trim() }; }), ordering_items: lines, answer_options: answers.filter((answer) => answer.trim()), correct_index: correctIndex }); }}>
           <label htmlFor="admin-world">Dunia</label><select id="admin-world" onChange={(event) => setWorldSlug(event.target.value)} value={worldSlug}>{dashboard.worlds.map((world) => <option key={world.id} value={world.slug}>{world.title}</option>)}</select>
           <label htmlFor="admin-quest-title">Judul quest</label><input id="admin-quest-title" minLength={4} onChange={(event) => setTitle(event.target.value)} required value={title} />
           <label htmlFor="admin-quest-summary">Pengantar singkat</label><textarea id="admin-quest-summary" minLength={10} onChange={(event) => setSummary(event.target.value)} required value={summary} />
           <label htmlFor="admin-objective">Tujuan belajar</label><textarea id="admin-objective" minLength={10} onChange={(event) => setObjective(event.target.value)} required value={objective} />
           <label htmlFor="admin-presentation-mode">Mode penyajian</label><select id="admin-presentation-mode" onChange={(event) => setPresentationMode(event.target.value as Quest["presentation_mode"])} value={presentationMode}><option value="visualization">Visualisasi</option><option value="simulation">Simulasi</option><option value="story">Cerita</option><option value="analogy">Analogi</option><option value="challenge">Tantangan</option></select>
+          <label htmlFor="admin-lab-kind">Pengalaman lab</label><select id="admin-lab-kind" onChange={(event) => setLabKind(event.target.value as Quest["lab_kind"])} value={labKind}><option value="none">Tanpa lab (langsung ke pertanyaan)</option><option value="plant-growth">Lab pertumbuhan tanaman</option></select><small>Pilih lab tanaman hanya untuk quest tentang cahaya, air, dan pertumbuhan tanaman.</small>
           <label htmlFor="admin-curriculum-phase">Fase kurikulum</label><input id="admin-curriculum-phase" maxLength={40} onChange={(event) => setCurriculumPhase(event.target.value)} required value={curriculumPhase} />
           <label htmlFor="admin-grade-band">Rentang kelas</label><input id="admin-grade-band" maxLength={24} onChange={(event) => setGradeBand(event.target.value)} required value={gradeBand} />
           <label htmlFor="admin-question-type">Format kuis</label><select id="admin-question-type" onChange={(event) => { const nextType = event.target.value as QuestionType; setQuestionType(nextType); if (nextType === "true_false") setAnswers(["Benar", "Salah"]); else if (questionType === "true_false") setAnswers(["", "", ""]); }} value={questionType}><option value="multiple_choice">Pilihan ganda</option><option value="true_false">Benar atau salah</option><option value="image">Berdasarkan gambar</option><option value="matching">Pasangkan</option><option value="ordering">Susun urutan</option><option value="scenario">Berbasis situasi</option></select>
@@ -776,18 +876,18 @@ function AdminHome({ dashboard, busy, error, onRetry, onCreateQuest, onPublish, 
           {error && <p className="error-message" role="alert">{error}</p>}
           <button className="primary-button" disabled={busy} type="submit">Simpan draft</button>
         </form>
-      </section>
-      <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Status konten</p><h2>Quest</h2></div></div>
+      </section>}
+      {adminTab === "tinjau" && <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Status konten</p><h2>Quest</h2></div></div>
         <div className="admin-content-list">{dashboard.quests.map((quest) => <article key={quest.id}><div className="admin-quest-review"><strong>{quest.title}</strong><small>{quest.world_title} · {quest.xp_reward} XP · {quest.curriculum_phase}, kelas {quest.grade_band} · {quest.review_status === "reviewed" ? "Ditinjau" : "Menunggu tinjauan"}</small>
           <details className="admin-review-details"><summary>Periksa materi dan jawaban</summary><p><strong>Pengantar:</strong> {quest.summary}</p><p><strong>Tujuan belajar:</strong> {quest.learning_objective}</p>{quest.question ? <><p><strong>{quest.question.question_type.replaceAll("_", " ")}:</strong> {quest.question.prompt}</p>{quest.question.scenario_text && <p><strong>Situasi:</strong> {quest.question.scenario_text}</p>}{quest.question.image_url && <p><a href={quest.question.image_url} rel="noreferrer" target="_blank">Buka gambar soal</a></p>}{quest.question.answer_options.length > 0 && <ul>{quest.question.answer_options.map((option, index) => <li key={`${option.label}-${index}`}>{option.label} {option.is_correct ? "· Kunci jawaban" : ""}</li>)}</ul>}{quest.question.matching_pairs.length > 0 && <ul>{quest.question.matching_pairs.map((pair) => <li key={pair.left}>{pair.left} → {pair.right}</li>)}</ul>}{quest.question.ordering_items.length > 0 && <ol>{quest.question.ordering_items.map((item) => <li key={item}>{item}</li>)}</ol>}<p><strong>Penjelasan:</strong> {quest.question.explanation}</p></> : <p>Quest ini belum memiliki pertanyaan.</p>}</details>
         </div>{quest.published ? <button className="secondary-button" disabled={busy} onClick={() => onPublish(quest.id, false)} type="button">Sembunyikan</button> : <button className="secondary-button" disabled={busy} onClick={() => onPublish(quest.id, true)} type="button">Tinjau & terbitkan</button>}</article>)}</div>
-      </section>
-      <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Akun dan peran</p><h2>Pengguna</h2></div></div>
+      </section>}
+      {adminTab === "pengguna" && <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Akun dan peran</p><h2>Pengguna</h2></div></div>
         <div className="admin-content-list">{dashboard.users.map((account) => <AdminUserRole key={account.id} account={account} disabled={busy} onSave={onChangeRole} />)}</div>
-      </section>
-      <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Reward belajar</p><h2>Lencana dan item</h2></div></div>
+      </section>}
+      {adminTab === "reward" && <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Reward belajar</p><h2>Lencana dan item</h2></div></div>
         <div className="admin-reward-editors"><div><h3>Lencana</h3>{dashboard.achievements.map((achievement) => <AdminAchievementRule key={achievement.id} achievement={achievement} disabled={busy} onSave={onUpdateAchievement} />)}</div><div><h3>Wardrobe</h3>{dashboard.items.map((item) => <AdminItemRule key={item.id} item={item} disabled={busy} onSave={onUpdateItem} />)}</div></div>
-      </section>
+      </section>}
     </div>
   );
 }
@@ -858,12 +958,13 @@ export function AppShell() {
   const [lightLevel, setLightLevel] = useState<LightLevel>("medium");
   const [waterLevel, setWaterLevel] = useState<LightLevel>("medium");
   const [durationDays, setDurationDays] = useState(3);
-  const [observation, setObservation] = useState<SimulationObservation | null>(null);
+  const [recorded, setRecorded] = useState<SimulationObservation | null>(null);
   const [attempt, setAttempt] = useState<AttemptResult | null>(null);
   const [selectedAnswerId, setSelectedAnswerId] = useState<number | null>(null);
   const [reflection, setReflection] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   async function openLogin(role: "student" | "teacher" | "admin") {
     setLoginRole(role);
@@ -986,9 +1087,11 @@ export function AppShell() {
   async function handleJoinClass(inviteCode: string) {
     setBusy(true);
     setError("");
+    setNotice("");
     try {
-      await joinStudentClass(inviteCode);
+      const joined = await joinStudentClass(inviteCode);
       setDashboard(await studentDashboard());
+      setNotice(`Kamu bergabung ke ${joined.classroom_name}. Tugas kelas muncul di Beranda.`);
       setScreen("profile");
     } catch (caught) { setError(messageFor(caught)); }
     finally { setBusy(false); }
@@ -1060,6 +1163,7 @@ export function AppShell() {
 
   async function loadProfile() {
     setScreen("profile");
+    setNotice("");
     setBusy(true);
     setError("");
     try {
@@ -1092,20 +1196,37 @@ export function AppShell() {
     finally { setBusy(false); }
   }
 
-  async function beginExperiment() {
-    if (!quest) return;
-    setScreen("lab");
-    await updateExperiment("medium", "medium", 3);
+  function openQuest(nextQuest: Quest) {
+    setQuest(nextQuest);
+    setPrediction("");
+    setAttempt(null);
+    setReflection("");
+    setSelectedAnswerId(null);
+    setRecorded(null);
+    setError("");
+    setScreen("quest");
   }
 
-  async function updateExperiment(light: LightLevel, water: LightLevel, days: number) {
-    setLightLevel(light);
-    setWaterLevel(water);
-    setDurationDays(days);
+  function resetLab() {
+    setLightLevel("medium");
+    setWaterLevel("medium");
+    setDurationDays(3);
+    setRecorded(null);
+    setError("");
+    setScreen("lab");
+  }
+
+  function beginQuest() {
+    if (!quest) return;
+    if (quest.lab_kind === "plant-growth") resetLab();
+    else { setAttempt(null); setError(""); setScreen("result"); }
+  }
+
+  async function recordObservation() {
     setBusy(true);
     setError("");
-    try { setObservation(await observePhotosynthesis(light, water, days)); }
-    catch (caught) { setObservation(null); setError(messageFor(caught)); }
+    try { setRecorded(await observePhotosynthesis(lightLevel, waterLevel, durationDays)); }
+    catch (caught) { setError(messageFor(caught)); }
     finally { setBusy(false); }
   }
 
@@ -1116,13 +1237,7 @@ export function AppShell() {
       const profile = await saveStudentProfile(nextAvatar);
       setAvatar(profile.avatar);
       const firstQuest = await quests("nature");
-      if (firstQuest[0]) {
-        setQuest(firstQuest[0]);
-        setPrediction("");
-        setAttempt(null);
-        setReflection("");
-        setScreen("quest");
-      } else {
+      if (firstQuest[0]) openQuest(firstQuest[0]); else {
         setScreen("home");
         setDashboard(await studentDashboard());
       }
@@ -1133,9 +1248,11 @@ export function AppShell() {
   async function applyAvatar(nextAvatar: AvatarConfig) {
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       const profile = await saveStudentProfile(nextAvatar);
       setAvatar(profile.avatar);
+      setNotice("Pakaian tersimpan. Karakter barumu sudah dipakai.");
       setScreen("profile");
     } catch (caught) { setError(messageFor(caught)); }
     finally { setBusy(false); }
@@ -1179,13 +1296,8 @@ export function AppShell() {
       void loadStudentDashboard();
     } else if (section === "explore") {
       void loadWorlds();
-    } else if (section === "lab") {
-      setScreen("lab");
-      void updateExperiment("medium", waterLevel, durationDays);
     } else if (section === "collection") {
       void loadCollection();
-    } else if (section === "progress") {
-      void loadProgress();
     } else if (section === "profile") {
       void loadProfile();
     } else {
@@ -1217,22 +1329,23 @@ export function AppShell() {
     );
   }
 
-  const currentSection: StudentSection = screen === "quest" || screen === "result" || screen === "world" ? "explore" : screen as StudentSection;
+  const currentSection: StudentSection = screen === "quest" || screen === "result" || screen === "world" || screen === "lab" ? "explore" : screen === "progress" ? "collection" : screen as StudentSection;
+  const tone = ({ home: "pink", explore: "cyan", world: "cyan", quest: "cyan", lab: "yellow", result: "pink", collection: "yellow", progress: "yellow", profile: "purple" } as Record<string, string>)[screen] ?? "cyan";
   return (
     <div className="workspace-shell">
       {user && <AppHeader busy={busy} onLogout={() => void handleLogout()} user={user} />}
       <div className="student-layout">
         <StudentNav active={currentSection} onSelect={selectSection} />
-        <main className="workspace-content" id="main-content" tabIndex={-1}>
-          {screen === "home" && <StudentHome dashboard={dashboard} avatar={avatar} worlds={worldList} collection={collection} busy={busy} error={error} onRetry={() => void loadStudentDashboard()} onOpenQuest={(nextQuest) => { setQuest(nextQuest); setPrediction(""); setAttempt(null); setReflection(""); setSelectedAnswerId(null); setScreen("quest"); }} onOpenProgress={() => void loadProgress()} onOpenWardrobe={() => void loadProfile()} onOpenLab={() => { setScreen("lab"); void updateExperiment("medium", waterLevel, durationDays); }} onOpenExplore={() => void loadWorlds()} />}
+        <main className="workspace-content" data-tone={tone} id="main-content" tabIndex={-1}>
+          {screen === "home" && <StudentHome dashboard={dashboard} busy={busy} error={error} onRetry={() => void loadStudentDashboard()} onOpenQuest={openQuest} onOpenExplore={() => void loadWorlds()} />}
           {screen === "explore" && <ExploreView worlds={worldList} busy={busy} error={error} onRetry={() => void loadWorlds()} onOpenWorld={(world) => void openWorld(world)} />}
-          {screen === "world" && <WorldQuestView world={activeWorld} quests={worldQuests} completedQuestIds={completedQuestIds} busy={busy} error={error} onRetry={() => activeWorld && void openWorld(activeWorld)} onBack={() => void loadWorlds()} onOpenQuest={(nextQuest) => { setQuest(nextQuest); setPrediction(""); setAttempt(null); setReflection(""); setSelectedAnswerId(null); setScreen("quest"); }} />}
-          {screen === "quest" && <QuestView quest={quest} prediction={prediction} onPrediction={setPrediction} busy={busy} error={error} onBegin={() => void beginExperiment()} />}
-          {screen === "lab" && <LabView level={lightLevel} water={waterLevel} days={durationDays} observation={observation} busy={busy} error={error} onSetLevel={(level) => void updateExperiment(level, waterLevel, durationDays)} onSetWater={(water) => void updateExperiment(lightLevel, water, durationDays)} onSetDays={(days) => void updateExperiment(lightLevel, waterLevel, days)} onRetry={() => void updateExperiment(lightLevel, waterLevel, durationDays)} onContinue={() => { setScreen("result"); setAttempt(null); setError(""); }} />}
-          {screen === "result" && <ResultView key={quest?.id ?? "no-question"} quest={quest} reflection={reflection} onReflection={setReflection} attempt={attempt} selectedAnswerId={selectedAnswerId} busy={busy} error={error} onAnswer={(answerId, answerValue) => void answerQuestion(answerId, answerValue)} onRepeat={() => { setScreen("lab"); void updateExperiment("medium", waterLevel, durationDays); }} onComplete={() => void completeQuest()} />}
-          {screen === "collection" && <CollectionView collection={collection} busy={busy} error={error} onRetry={() => void loadCollection()} />}
+          {screen === "world" && <WorldQuestView world={activeWorld} quests={worldQuests} completedQuestIds={completedQuestIds} busy={busy} error={error} onRetry={() => activeWorld && void openWorld(activeWorld)} onBack={() => void loadWorlds()} onOpenQuest={openQuest} />}
+          {screen === "quest" && <QuestView quest={quest} worldName={worldList.find((world) => world.slug === quest?.world_slug)?.name ?? "Dunia sains"} prediction={prediction} onPrediction={setPrediction} busy={busy} error={error} onBegin={beginQuest} />}
+          {screen === "lab" && <LabView level={lightLevel} water={waterLevel} days={durationDays} recorded={recorded} busy={busy} error={error} prediction={prediction} onSetLevel={setLightLevel} onSetWater={setWaterLevel} onSetDays={setDurationDays} onRecord={() => void recordObservation()} onContinue={() => { setScreen("result"); setAttempt(null); setError(""); }} onBack={() => setScreen("quest")} />}
+          {screen === "result" && <ResultView key={quest?.id ?? "no-question"} quest={quest} recorded={recorded} reflection={reflection} onReflection={setReflection} attempt={attempt} selectedAnswerId={selectedAnswerId} busy={busy} error={error} onAnswer={(answerId, answerValue) => void answerQuestion(answerId, answerValue)} onRepeat={() => resetLab()} onComplete={() => void completeQuest()} />}
+          {screen === "collection" && <CollectionView collection={collection} busy={busy} error={error} onRetry={() => void loadCollection()} onOpenProgress={() => void loadProgress()} />}
           {screen === "progress" && <ProgressView progress={progress} busy={busy} error={error} onRetry={() => void loadProgress()} />}
-          {screen === "profile" && user && <WardrobeView avatar={avatar} items={collection?.items ?? []} busy={busy} error={error} onRetry={() => void loadProfile()} onApply={(nextAvatar) => void applyAvatar(nextAvatar)} onJoinClass={(code) => void handleJoinClass(code)} />}
+          {screen === "profile" && user && <WardrobeView key={JSON.stringify(avatar)} notice={notice} avatar={avatar} items={collection?.items ?? []} busy={busy} error={error} onRetry={() => void loadProfile()} onApply={(nextAvatar) => void applyAvatar(nextAvatar)} onJoinClass={(code) => void handleJoinClass(code)} />}
         </main>
       </div>
       <StudentNav active={currentSection} className="student-nav-mobile" onSelect={selectSection} />

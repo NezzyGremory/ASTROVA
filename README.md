@@ -37,7 +37,8 @@ Manifest dan service worker sudah ada. Permintaan API tidak dimasukkan ke cache 
 - Onboarding, pilihan avatar, wardrobe, enam dunia sains, dan daftar quest dalam tiap dunia.
 - Progres quest, catatan refleksi, lencana, XP, level, serta item yang terbuka dari aktivitas belajar.
 - Enam format kuis: pilihan ganda, benar/salah, gambar, mencocokkan, mengurutkan, dan berbasis situasi.
-- Quest belajar tanaman dengan prediksi, percobaan, pengamatan, penjelasan, refleksi, dan kuis.
+- Quest dengan lab tanaman: prediksi, percobaan, pencatatan pengamatan, penjelasan, refleksi, dan kuis. Cahaya, air, dan lama pengamatan langsung mengubah tanaman model dan grafik hubungan variabel-hasil. Quest tanpa lab langsung menuju pertanyaan.
+- Navigasi siswa: Beranda, Jelajah, Koleksi, Profil. Virtual Lab dibuka dari quest yang memakainya; pengamatan baru dihitung sebagai eksperimen saat siswa menekan "Catat pengamatan".
 - Status tugas kelas dan kode untuk bergabung ke kelas.
 
 ### Guru
@@ -51,10 +52,10 @@ Manifest dan service worker sudah ada. Permintaan API tidak dimasukkan ke cache 
 
 - Mengatur peran pengguna.
 - Mengubah nama, deskripsi, dan status terbit dunia.
-- Membuat quest draft, memeriksa isi dan kunci jawaban, lalu menerbitkan atau menyembunyikan quest.
+- Membuat quest draft (termasuk memilih pengalaman lab: tanpa lab atau lab tanaman), memeriksa isi dan kunci jawaban, lalu menerbitkan atau menyembunyikan quest.
 - Mengubah aturan lencana dan item wardrobe.
 
-> **Catatan konten:** Nature World berisi quest contoh aktif. Lima dunia lain sudah tersedia sebagai pratinjau dan memerlukan isi pelajaran tambahan. Quest contoh pertumbuhan tanaman adalah model pembelajaran sederhana, bukan prediksi ilmiah untuk tanaman nyata.
+> **Catatan konten:** Nature World berisi quest contoh aktif. Lima dunia lain sudah tersedia sebagai pratinjau dan memerlukan isi pelajaran tambahan. Lab pertumbuhan tanaman adalah model pembelajaran sederhana, bukan prediksi ilmiah untuk tanaman nyata. Sumber dan batas modelnya dicatat di [docs/science-sources.md](docs/science-sources.md).
 
 ## Tampilan dan arsitektur
 
@@ -67,6 +68,14 @@ ASTROVA menggunakan bidang warna ungu-putih yang solid. Diagram berikut membedak
 **Database lokal:** SQLite dibuat otomatis di `frontend/data/astrova.sqlite`. Route server memeriksa sesi dan peran, memvalidasi jawaban, lalu menghitung XP dan reward.
 
 **Target deployment:** Supabase PostgreSQL untuk data produksi dan Vercel untuk hosting Next.js. Supabase belum tersambung; migrasi data layer dan kebijakan database perlu dilakukan sebelum deployment.
+
+## Karakter 2D dan lab 3D
+
+Karakter anak (wardrobe, onboarding) adalah ilustrasi kartun 2D vektor di `features/avatar/AvatarPreview.tsx`. Warna dan bagiannya mengikuti pilihan rambut, pakaian, sepatu, dan aksesori. Ia berkedip, bernapas, dan melambai pelan, dan gerak itu berhenti saat pengguna memilih gerak dikurangi. Ilustrasi ini buatan sendiri dan belum final; ilustrator dapat menggantinya tanpa mengubah props.
+
+Lab tanaman memakai Three.js, React Three Fiber, dan Drei. Model lab saat ini adalah **placeholder** dari bentuk dasar, bukan aset final. Scene dimuat malas, dirender hanya saat berubah dan saat terlihat di layar, dengan DPR maksimal 1,5. Jika WebGL tidak tersedia atau scene gagal, aplikasi menampilkan gambar 2D dengan pakaian yang sama. Putar dengan geser mendatar, tombol, atau tombol panah keyboard; geser vertikal tetap menggulir halaman.
+
+Aset GLB yang masih dibutuhkan untuk lab (taruh di `frontend/public/assets/3d/`): pot, tanaman bertahap tumbuh, dan matahari untuk lab.
 
 ## Mulai lokal
 
@@ -129,7 +138,7 @@ ASTROVA/
 │   └── src/
 │       ├── app/                # Next.js UI, manifest, dan API routes
 │       ├── components/         # UI siswa, guru, dan admin
-│       ├── features/avatar/    # pratinjau avatar React Three Fiber
+│       ├── features/avatar/    # karakter kartun 2D (SVG)
 │       ├── lib/                # autentikasi dan SQLite lokal
 │       ├── services/           # klien API
 │       └── types/              # model API TypeScript

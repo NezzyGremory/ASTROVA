@@ -2,6 +2,7 @@ import { randomBytes, scryptSync } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createSession, deleteSession, publicUser, sessionUser, verifyCredentials } from "@/lib/auth";
 import { all, getDb, one, run, type UserRow } from "@/lib/sqlite";
+import { describeRun, isLevel, MAX_DAYS, MIN_DAYS } from "@/lib/plantModel";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ type ApiQuestRow = {
   summary: string;
   learning_objective: string;
   presentation_mode: string;
+  lab_kind: string;
   curriculum_phase: string;
   grade_band: string;
   world_slug: string;
@@ -48,7 +50,7 @@ function userFor(request: NextRequest, role?: "student" | "teacher" | "admin") {
 function questPayload(questId: number) {
   const quest = one<ApiQuestRow>(
     `SELECT quests.id, quests.slug, quests.title, quests.summary, quests.learning_objective,
-            quests.presentation_mode, quests.curriculum_phase, quests.grade_band,
+            quests.presentation_mode, quests.lab_kind, quests.curriculum_phase, quests.grade_band,
             worlds.slug AS world_slug, worlds.title AS world_title
      FROM quests INNER JOIN worlds ON worlds.id = quests.world_id
      WHERE quests.id = ? AND quests.published = 1 AND worlds.published = 1`, questId,
@@ -78,6 +80,7 @@ function questPayload(questId: number) {
     summary: quest.summary,
     learning_objective: quest.learning_objective,
     presentation_mode: quest.presentation_mode,
+    lab_kind: quest.lab_kind,
     curriculum_phase: quest.curriculum_phase,
     grade_band: quest.grade_band,
     world: { slug: quest.world_slug, title: quest.world_title },
@@ -217,9 +220,10 @@ function collection(userId: number) {
 function profile(userId: number) {
   const row = one<{ avatar_config: string; onboarded: number }>("SELECT avatar_config, onboarded FROM student_profiles WHERE user_id = ?", userId);
   if (!row) return failure("Profil siswa belum tersedia.", 404);
-  let avatar = {};
-  try { avatar = JSON.parse(row.avatar_config) as Record<string, unknown>; }
-  catch { avatar = {}; }
+  let saved: Record<string, unknown> = {};
+  try { saved = JSON.parse(row.avatar_config) as Record<string, unknown>; }
+  catch { saved = {}; }
+  const avatar = { presentation: "explorer", hair: "hair-comet", outfit: "outfit-starter", shoes: "shoes-starter", accessory: "accessory-none", ...saved };
   return success({ avatar, onboarding_complete: Boolean(row.onboarded) });
 }
 
@@ -572,6 +576,7 @@ function createAdminQuest(input: Record<string, unknown> | null) {
   const presentationMode = typeof input?.presentation_mode === "string" ? input.presentation_mode : "simulation";
   const curriculumPhase = typeof input?.curriculum_phase === "string" ? input.curriculum_phase.trim() : "Fase C";
   const gradeBand = typeof input?.grade_band === "string" ? input.grade_band.trim() : "4–5";
+  const labKind = typeof input?.lab_kind === "string" ? input.lab_kind : "none";
   const questionType = typeof input?.question_type === "string" ? input.question_type : "multiple_choice";
   const imageUrl = typeof input?.image_url === "string" ? input.image_url.trim() : "";
   const scenarioText = typeof input?.scenario_text === "string" ? input.scenario_text.trim() : "";
@@ -594,6 +599,7 @@ function createAdminQuest(input: Record<string, unknown> | null) {
   if (objective.length < 10) errors.push({ field: "learning_objective", message: "Tujuan belajar minimal 10 karakter." });
   if (prompt.length < 10 || explanation.length < 10) errors.push({ field: "prompt", message: "Pertanyaan dan penjelasan wajib diisi." });
   if (!["visualization", "simulation", "story", "analogy", "challenge"].includes(presentationMode)) errors.push({ field: "presentation_mode", message: "Pilih mode penyajian yang tersedia." });
+  if (!["none", "plant-growth"].includes(labKind)) errors.push({ field: "lab_kind", message: "Pilih pengalaman lab yang tersedia." });
   if (!curriculumPhase || curriculumPhase.length > 40 || !gradeBand || gradeBand.length > 24) errors.push({ field: "curriculum_phase", message: "Isi metadata kurikulum dengan format singkat." });
   if (!["multiple_choice", "true_false", "image", "matching", "ordering", "scenario"].includes(questionType)) errors.push({ field: "question_type", message: "Pilih format kuis yang tersedia." });
   const structured = questionType === "matching" || questionType === "ordering";
@@ -610,7 +616,7 @@ function createAdminQuest(input: Record<string, unknown> | null) {
   const slug = `${worldSlug}-${title.toLocaleLowerCase("id-ID").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`.slice(0, 100);
   if (one("SELECT id FROM quests WHERE slug = ?", slug)) return failure("Judul quest sudah digunakan di dunia ini.", 409);
   const position = Number(one<{ next_position: number }>("SELECT COALESCE(MAX(position), 0) + 1 AS next_position FROM quests WHERE world_id = ?", world.id)?.next_position ?? 1);
-  const quest = run("INSERT INTO quests (world_id, slug, title, summary, learning_objective, presentation_mode, curriculum_phase, grade_band, review_status, xp_reward, position, published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 15, ?, 0)", world.id, slug, title, summary, objective, presentationMode, curriculumPhase, gradeBand, position);
+  const quest = run("INSERT INTO quests (world_id, slug, title, summary, learning_objective, presentation_mode, lab_kind, curriculum_phase, grade_band, review_status, xp_reward, position, published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 15, ?, 0)", world.id, slug, title, summary, objective, presentationMode, labKind, curriculumPhase, gradeBand, position);
   const config = { pairs: matchingPairs, items: orderingItems };
   const question = run("INSERT INTO questions (quest_id, prompt, explanation, question_type, image_url, scenario_text, config_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
     quest.lastInsertRowid, prompt, explanation, questionType, questionType === "image" ? imageUrl : null, questionType === "scenario" ? scenarioText : null, JSON.stringify(config));
@@ -648,30 +654,22 @@ function publishAdminQuest(questId: number, input: Record<string, unknown> | nul
 }
 
 function observe(userId: number, input: Record<string, unknown> | null) {
-  const levels = {
-    low: { observation: "Pada cahaya redup, model menunjukkan pertumbuhan yang lebih lambat.", model_note: "Fotosintesis dapat berlangsung lebih lambat ketika cahaya terbatas." },
-    medium: { observation: "Pada cahaya sedang, model menunjukkan pertumbuhan yang seimbang.", model_note: "Cahaya menyediakan energi untuk fotosintesis, bersama air dan karbon dioksida." },
-    high: { observation: "Pada cahaya terang, model menunjukkan laju fotosintesis yang meningkat.", model_note: "Model ini menyederhanakan proses. Faktor lain seperti air dan suhu juga berpengaruh." },
-  };
   const level = input?.light_level;
   const water = input?.water_level;
   const days = Number(input?.duration_days ?? 3);
-  if (typeof level !== "string" || !(level in levels)) return failure("Pilih tingkat cahaya yang tersedia.", 422, [{ field: "light_level", message: "Gunakan low, medium, atau high." }]);
-  if (water !== "low" && water !== "medium" && water !== "high") return failure("Pilih tingkat air yang tersedia.", 422, [{ field: "water_level", message: "Gunakan low, medium, atau high." }]);
-  if (!Number.isInteger(days) || days < 1 || days > 7) return failure("Pilih durasi antara satu sampai tujuh hari.", 422, [{ field: "duration_days", message: "Durasi harus 1–7 hari." }]);
-  const lightFactor = { low: 0.35, medium: 0.75, high: 1 }[level as "low" | "medium" | "high"];
-  const waterFactor = { low: 0.3, medium: 0.8, high: 1 }[water];
-  const heightCm = Math.round((1 + days * lightFactor * waterFactor * 1.7) * 10) / 10;
-  const note = water === "low" ? "Air terbatas dapat menghambat pertumbuhan." : level === "low" ? "Cahaya yang terbatas memperlambat proses fotosintesis." : "Model memperkirakan tanaman tumbuh lebih baik saat mendapat cukup cahaya dan air.";
+  if (!isLevel(level)) return failure("Pilih tingkat cahaya yang tersedia.", 422, [{ field: "light_level", message: "Gunakan low, medium, atau high." }]);
+  if (!isLevel(water)) return failure("Pilih tingkat air yang tersedia.", 422, [{ field: "water_level", message: "Gunakan low, medium, atau high." }]);
+  if (!Number.isInteger(days) || days < MIN_DAYS || days > MAX_DAYS) return failure("Pilih durasi antara satu sampai tujuh hari.", 422, [{ field: "duration_days", message: "Durasi harus 1–7 hari." }]);
+  const result = describeRun(level, water, days);
   run("INSERT INTO simulation_runs (user_id, simulation_slug, light_level, water_level, duration_days, created_at) VALUES (?, 'plant-growth', ?, ?, ?, ?)",
     userId, level, water, days, new Date().toISOString());
   return success({
     light_level: level,
     water_level: water,
     duration_days: days,
-    estimated_height_cm: heightCm,
-    observation: `${days} hari dengan cahaya ${level} dan air ${water}: tanaman pada model tumbuh sekitar ${heightCm} cm.`,
-    model_note: `${note} Ini model sederhana untuk membandingkan kondisi, bukan prediksi pertumbuhan tanaman nyata.`,
+    estimated_height_cm: result.estimated_height_cm,
+    observation: result.observation,
+    model_note: `${result.model_note} Ini model sederhana untuk membandingkan kondisi, bukan prediksi pertumbuhan tanaman nyata.`,
   });
 }
 

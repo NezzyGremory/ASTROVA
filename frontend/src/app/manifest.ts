@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#FFFFFF",
-    theme_color: "#7139C8",
+    theme_color: "#7B2FF7",
     icons: [
       { src: "/astrova-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/astrova-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },

@@ -63,6 +63,7 @@ function createSchema(db: DatabaseSync) {
       summary TEXT NOT NULL,
       learning_objective TEXT NOT NULL,
       presentation_mode TEXT NOT NULL DEFAULT 'simulation',
+      lab_kind TEXT NOT NULL DEFAULT 'none',
       curriculum_phase TEXT NOT NULL DEFAULT 'Fase C',
       grade_band TEXT NOT NULL DEFAULT '4–5',
       review_status TEXT NOT NULL DEFAULT 'pending',
@@ -195,6 +196,8 @@ function createSchema(db: DatabaseSync) {
   if (!questColumns.some((column) => column.name === "curriculum_phase")) db.exec("ALTER TABLE quests ADD COLUMN curriculum_phase TEXT NOT NULL DEFAULT 'Fase C'");
   if (!questColumns.some((column) => column.name === "grade_band")) db.exec("ALTER TABLE quests ADD COLUMN grade_band TEXT NOT NULL DEFAULT '4–5'");
   if (!questColumns.some((column) => column.name === "review_status")) db.exec("ALTER TABLE quests ADD COLUMN review_status TEXT NOT NULL DEFAULT 'pending'");
+  if (!questColumns.some((column) => column.name === "lab_kind")) db.exec("ALTER TABLE quests ADD COLUMN lab_kind TEXT NOT NULL DEFAULT 'none'");
+  db.exec("UPDATE quests SET lab_kind = 'plant-growth' WHERE slug = 'cahaya-untuk-tumbuh' AND lab_kind = 'none'");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS answer_options_question_position_unique ON answer_options(question_id, position)");
   db.exec(`
     INSERT OR IGNORE INTO assignment_submissions (assignment_id, student_id, status, submitted_at)
@@ -246,7 +249,7 @@ function seedLocalData(db: DatabaseSync) {
   worldSeeds.forEach(([slug, title, description], index) => insertWorld.run(slug, title, description, index + 1));
   const world = db.prepare("SELECT id FROM worlds WHERE slug = 'nature'").get() as { id: number };
   db.prepare("INSERT OR IGNORE INTO quests (world_id, slug, title, summary, learning_objective, xp_reward, position, published) VALUES (?, 'cahaya-untuk-tumbuh', 'Cahaya untuk Tumbuh', 'Amati pengaruh cahaya pada proses fotosintesis.', 'Tumbuhan menggunakan cahaya, air, dan karbon dioksida untuk membuat makanan.', 25, 1, 1)").run(world.id);
-  db.prepare("UPDATE quests SET summary = 'Kamu menemukan tanaman yang tumbuh di tempat dengan cahaya dan air berbeda. Coba bandingkan kondisi yang membantunya tumbuh.', presentation_mode = 'simulation', curriculum_phase = 'Fase C', grade_band = '4–5', review_status = 'reviewed' WHERE slug = 'cahaya-untuk-tumbuh'").run();
+  db.prepare("UPDATE quests SET summary = 'Kamu menemukan tanaman yang tumbuh di tempat dengan cahaya dan air berbeda. Coba bandingkan kondisi yang membantunya tumbuh.', presentation_mode = 'simulation', lab_kind = 'plant-growth', curriculum_phase = 'Fase C', grade_band = '4–5', review_status = 'reviewed' WHERE slug = 'cahaya-untuk-tumbuh'").run();
   const quest = db.prepare("SELECT id FROM quests WHERE slug = 'cahaya-untuk-tumbuh'").get() as { id: number };
   db.prepare("INSERT OR IGNORE INTO questions (quest_id, prompt, explanation) VALUES (?, 'Apa yang dibutuhkan tumbuhan untuk membuat makanan melalui fotosintesis?', 'Cahaya membantu tumbuhan mengubah air dan karbon dioksida menjadi gula. Oksigen dilepaskan dalam proses ini.')").run(quest.id);
   const question = db.prepare("SELECT id FROM questions WHERE quest_id = ?").get(quest.id) as { id: number };
@@ -265,6 +268,7 @@ function seedLocalData(db: DatabaseSync) {
   const items = [
     ["hair-comet", "Rambut Kometa", "Rambut", "hair", "hair-comet", 1, 0],
     ["hair-orbit", "Rambut Orbit", "Rambut", "hair", "hair-orbit", 0, 3],
+    ["hair-puff", "Rambut Pompom", "Rambut", "hair", "hair-puff", 1, 0],
     ["outfit-starter", "Jaket Penjelajah", "Pakaian", "outfit", "outfit-starter", 1, 0],
     ["outfit-garden", "Pakaian Penjaga Tunas", "Pakaian", "outfit", "outfit-garden", 1, 0],
     ["outfit-lab", "Jas Peneliti", "Pakaian", "outfit", "outfit-lab", 0, 1],
@@ -272,6 +276,7 @@ function seedLocalData(db: DatabaseSync) {
     ["shoes-orbit", "Sepatu Orbit", "Sepatu", "shoes", "shoes-orbit", 0, 4],
     ["accessory-none", "Tanpa aksesori", "Aksesori", "accessory", "accessory-none", 1, 0],
     ["topi-penjelajah", "Topi Penjelajah", "Aksesori", "accessory", "topi-penjelajah", 0, 1],
+    ["kacamata-lab", "Kacamata Lab", "Aksesori", "accessory", "kacamata-lab", 0, 2],
   ] as const;
   const insertItem = db.prepare("INSERT OR IGNORE INTO items (slug, title, category, slot, option_key, is_default, quests_required) VALUES (?, ?, ?, ?, ?, ?, ?)");
   items.forEach((item) => insertItem.run(...item));
