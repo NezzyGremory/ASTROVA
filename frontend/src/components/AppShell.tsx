@@ -9,6 +9,8 @@ import { describeRun, MAX_DAYS, MIN_DAYS, modelHeightCm } from "@/lib/plantModel
 import { StudentNav, StudentSection } from "@/components/StudentNav";
 import {
   adminDashboard,
+  changePassword,
+  resetPassword,
   ApiError,
   createAdminQuest,
   createTeacherAssignment,
@@ -210,6 +212,7 @@ function LoginForm({
           <input autoComplete={creatingProfile ? "new-password" : "current-password"} id="password" minLength={creatingProfile ? 8 : undefined} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
           {creatingProfile && <><label htmlFor="password-confirmation">Ulangi kata sandi</label><input autoComplete="new-password" id="password-confirmation" minLength={8} onChange={(event) => setConfirmation(event.target.value)} required type="password" value={confirmation} /></>}
           {error && <p className="error-message" role="alert">{error}</p>}
+          {!creatingProfile && <details className="forgot-help"><summary>Lupa kata sandi?</summary><p>{intendedRole === "student" ? "Minta gurumu mengatur ulang. Kamu akan diberi sandi sementara, lalu ganti sendiri lewat tombol Ganti sandi." : "Minta admin ASTROVA mengatur ulang. Kamu akan diberi sandi sementara, lalu ganti lewat tombol Ganti sandi."}</p></details>}
           <button className="primary-button" disabled={busy} type="submit">{busy ? (creatingProfile ? "Membuat profil…" : "Memeriksa akun…") : (creatingProfile ? "Buat profil" : "Masuk")}</button>
         </form>
         {intendedRole === "student" && <button className="text-link auth-register-toggle" onClick={() => { setCreatingProfile((current) => !current); setConfirmation(""); }} type="button">{creatingProfile ? "Sudah punya akun? Masuk" : "Belum punya akun? Buat profil siswa"}</button>}
@@ -395,6 +398,42 @@ function CollectionView({ collection, busy, error, onRetry, onOpenProgress }: { 
   );
 }
 
+function ChangePasswordPanel() {
+  const [values, setValues] = useState({ current: "", next: "", confirmation: "" });
+  const [state, setState] = useState<{ kind: "idle" | "busy" | "ok" | "error"; text?: string }>({ kind: "idle" });
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setState({ kind: "busy" });
+    try { await changePassword(values.current, values.next, values.confirmation); setValues({ current: "", next: "", confirmation: "" }); setState({ kind: "ok", text: "Kata sandi sudah diganti." }); }
+    catch (reason) { setState({ kind: "error", text: reason instanceof ApiError ? Object.values(reason.fields ?? {}).flat()[0] ?? reason.message : "Kata sandi belum berhasil diganti. Coba lagi." }); }
+  }
+  const field = (key: keyof typeof values, label: string) => <label>{label}<input autoComplete={key === "current" ? "current-password" : "new-password"} onChange={(event) => setValues({ ...values, [key]: event.target.value })} required type="password" value={values[key]} /></label>;
+  return (
+    <details className="password-panel">
+      <summary>Ganti sandi</summary>
+      <form onSubmit={(event) => void submit(event)}>
+        {field("current", "Kata sandi saat ini")}{field("next", "Kata sandi baru")}{field("confirmation", "Ulangi kata sandi baru")}
+        {state.kind === "error" && <p className="error-message" role="alert">{state.text}</p>}
+        {state.kind === "ok" && <p className="success-message" role="status">{state.text}</p>}
+        <button className="primary-button" disabled={state.kind === "busy"} type="submit">{state.kind === "busy" ? "Menyimpan…" : "Simpan sandi baru"}</button>
+      </form>
+    </details>
+  );
+}
+
+// Dua langkah (konfirmasi dulu) karena pengaturan ulang mengeluarkan akun itu dari semua perangkat.
+function ResetPasswordButton({ role, userId, nickname }: { role: "teacher" | "admin"; userId: number; nickname: string }) {
+  const [state, setState] = useState<{ kind: "idle" | "confirm" | "busy" | "done" | "error"; text?: string }>({ kind: "idle" });
+  async function reset() {
+    setState({ kind: "busy" });
+    try { const result = await resetPassword(role, userId); setState({ kind: "done", text: result.temporary_password }); }
+    catch (reason) { setState({ kind: "error", text: reason instanceof ApiError ? reason.message : "Belum berhasil. Coba lagi." }); }
+  }
+  if (state.kind === "done") return <span className="reset-result" role="status">Sandi sementara <strong>{state.text}</strong>. Bacakan ke {nickname}; ia perlu menggantinya setelah masuk. Tidak ditampilkan lagi.</span>;
+  if (state.kind === "confirm") return <span className="reset-confirm"><button className="secondary-button" onClick={() => void reset()} type="button">Ya, atur ulang</button><button className="text-link" onClick={() => setState({ kind: "idle" })} type="button">Batal</button></span>;
+  return <><button aria-label={`Atur ulang sandi ${nickname}`} className="secondary-button" disabled={state.kind === "busy"} onClick={() => setState({ kind: "confirm" })} type="button">{state.kind === "busy" ? "Memproses…" : "Atur ulang sandi"}</button>{state.kind === "error" && <small className="error-message" role="alert">{state.text}</small>}</>;
+}
+
 function AppHeader({ user, onLogout, busy }: { user: User; onLogout: () => void; busy: boolean }) {
   return (
     <header className="app-header">
@@ -402,6 +441,7 @@ function AppHeader({ user, onLogout, busy }: { user: User; onLogout: () => void;
       <div className="account-menu">
         <span className="account-avatar" aria-hidden="true">{user.nickname.slice(0, 1).toUpperCase()}</span>
         <span className="account-name">{user.nickname}</span>
+        <ChangePasswordPanel />
         <button className="text-link" disabled={busy} onClick={onLogout} type="button">Keluar</button>
       </div>
     </header>
@@ -788,7 +828,7 @@ function TeacherHome({ dashboard, busy, error, onRetry, onCreateClassroom, onRen
       {teacherTab === "siswa" && <>
       <section className="teacher-section">
         <div className="section-heading"><div><p className="section-kicker">Perkembangan siswa</p><h2>Aktivitas kelas</h2></div><button className="secondary-button" disabled={!dashboard.students.length} onClick={() => downloadTeacherReport(dashboard)} type="button">Unduh laporan CSV</button></div>
-        {dashboard.students.length ? <div className="teacher-table-wrap"><table className="teacher-table"><thead><tr><th>Siswa</th><th>Quest</th><th>Kuis</th><th>Jawaban benar</th><th>XP</th></tr></thead><tbody>{dashboard.students.map((student) => <tr key={student.id}><td>{student.nickname}</td><td>{student.quests_completed}/{student.quests_total}</td><td>{student.quiz_attempts}</td><td>{student.correct_answers}</td><td>{student.xp}</td></tr>)}</tbody></table></div> : <p className="empty-copy">Belum ada siswa di kelas ini. Bagikan kode kelas untuk mengundang mereka.</p>}
+        {dashboard.students.length ? <div className="teacher-table-wrap"><table className="teacher-table"><thead><tr><th>Siswa</th><th>Quest</th><th>Kuis</th><th>Jawaban benar</th><th>XP</th><th>Akun</th></tr></thead><tbody>{dashboard.students.map((student) => <tr key={student.id}><td>{student.nickname}</td><td>{student.quests_completed}/{student.quests_total}</td><td>{student.quiz_attempts}</td><td>{student.correct_answers}</td><td>{student.xp}</td><td><ResetPasswordButton nickname={student.nickname} role="teacher" userId={student.id} /></td></tr>)}</tbody></table></div> : <p className="empty-copy">Belum ada siswa di kelas ini. Bagikan kode kelas untuk mengundang mereka.</p>}
       </section>
       <section className="teacher-section">
         <div className="section-heading"><div><p className="section-kicker">Hasil terbaru</p><h2>Jawaban kuis</h2></div></div>
@@ -815,7 +855,8 @@ function RenameClassroomForm({ classroomId, name, disabled, onSave }: { classroo
   </form>;
 }
 
-function AdminHome({ dashboard, busy, error, onRetry, onCreateQuest, onPublish, onChangeRole, onUpdateAchievement, onUpdateItem, onUpdateWorld }: {
+function AdminHome({ currentNickname, dashboard, busy, error, onRetry, onCreateQuest, onPublish, onChangeRole, onUpdateAchievement, onUpdateItem, onUpdateWorld }: {
+  currentNickname: string;
   dashboard: AdminDashboard | null;
   busy: boolean;
   error: string;
@@ -883,7 +924,7 @@ function AdminHome({ dashboard, busy, error, onRetry, onCreateQuest, onPublish, 
         </div>{quest.published ? <button className="secondary-button" disabled={busy} onClick={() => onPublish(quest.id, false)} type="button">Sembunyikan</button> : <button className="secondary-button" disabled={busy} onClick={() => onPublish(quest.id, true)} type="button">Tinjau & terbitkan</button>}</article>)}</div>
       </section>}
       {adminTab === "pengguna" && <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Akun dan peran</p><h2>Pengguna</h2></div></div>
-        <div className="admin-content-list">{dashboard.users.map((account) => <AdminUserRole key={account.id} account={account} disabled={busy} onSave={onChangeRole} />)}</div>
+        <div className="admin-content-list">{dashboard.users.map((account) => <AdminUserRole key={account.id} account={account} disabled={busy} isSelf={account.nickname === currentNickname} onSave={onChangeRole} />)}</div>
       </section>}
       {adminTab === "reward" && <section className="teacher-section"><div className="section-heading"><div><p className="section-kicker">Reward belajar</p><h2>Lencana dan item</h2></div></div>
         <div className="admin-reward-editors"><div><h3>Lencana</h3>{dashboard.achievements.map((achievement) => <AdminAchievementRule key={achievement.id} achievement={achievement} disabled={busy} onSave={onUpdateAchievement} />)}</div><div><h3>Wardrobe</h3>{dashboard.items.map((item) => <AdminItemRule key={item.id} item={item} disabled={busy} onSave={onUpdateItem} />)}</div></div>
@@ -934,9 +975,9 @@ function AdminItemRule({ item, disabled, onSave }: { item: AdminDashboard["items
   </form>;
 }
 
-function AdminUserRole({ account, disabled, onSave }: { account: AdminDashboard["users"][number]; disabled: boolean; onSave: (userId: number, role: "student" | "teacher" | "admin") => void }) {
+function AdminUserRole({ account, disabled, isSelf, onSave }: { isSelf: boolean; account: AdminDashboard["users"][number]; disabled: boolean; onSave: (userId: number, role: "student" | "teacher" | "admin") => void }) {
   const [role, setRole] = useState(account.role);
-  return <article><div><strong>{account.nickname}</strong><small>{account.role}</small></div><form className="admin-role-form" onSubmit={(event) => { event.preventDefault(); onSave(account.id, role); }}><select aria-label={`Peran ${account.nickname}`} onChange={(event) => setRole(event.target.value as typeof role)} value={role}><option value="student">Siswa</option><option value="teacher">Guru</option><option value="admin">Admin</option></select><button className="secondary-button" disabled={disabled || role === account.role} type="submit">Simpan peran</button></form></article>;
+  return <article><div><strong>{account.nickname}</strong><small>{account.role}</small></div><form className="admin-role-form" onSubmit={(event) => { event.preventDefault(); onSave(account.id, role); }}><select aria-label={`Peran ${account.nickname}`} onChange={(event) => setRole(event.target.value as typeof role)} value={role}><option value="student">Siswa</option><option value="teacher">Guru</option><option value="admin">Admin</option></select><button className="secondary-button" disabled={disabled || role === account.role} type="submit">Simpan peran</button></form>{!isSelf && <ResetPasswordButton nickname={account.nickname} role="admin" userId={account.id} />}</article>;
 }
 
 export function AppShell() {
@@ -1324,7 +1365,7 @@ export function AppShell() {
     return (
       <div className="workspace-shell">
         <AppHeader busy={busy} onLogout={() => void handleLogout()} user={user} />
-        <main className="workspace-content"><AdminHome dashboard={admin} busy={busy} error={error} onRetry={() => void loadAdminDashboard()} onCreateQuest={(input) => void handleCreateAdminQuest(input)} onPublish={(questId, published) => void handlePublishAdminQuest(questId, published)} onChangeRole={(userId, role) => void handleChangeAdminRole(userId, role)} onUpdateAchievement={(id, input) => void handleUpdateAchievement(id, input)} onUpdateItem={(id, input) => void handleUpdateItem(id, input)} onUpdateWorld={(id, input) => void handleUpdateWorld(id, input)} /></main>
+        <main className="workspace-content"><AdminHome currentNickname={user?.nickname ?? ""} dashboard={admin} busy={busy} error={error} onRetry={() => void loadAdminDashboard()} onCreateQuest={(input) => void handleCreateAdminQuest(input)} onPublish={(questId, published) => void handlePublishAdminQuest(questId, published)} onChangeRole={(userId, role) => void handleChangeAdminRole(userId, role)} onUpdateAchievement={(id, input) => void handleUpdateAchievement(id, input)} onUpdateItem={(id, input) => void handleUpdateItem(id, input)} onUpdateWorld={(id, input) => void handleUpdateWorld(id, input)} /></main>
       </div>
     );
   }

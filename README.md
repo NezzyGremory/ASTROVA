@@ -61,13 +61,13 @@ Manifest dan service worker sudah ada. Permintaan API tidak dimasukkan ke cache 
 
 ASTROVA menggunakan bidang warna ungu-putih yang solid. Diagram berikut membedakan database development saat ini dari target produksi.
 
-![Arsitektur ASTROVA: aplikasi Next.js, REST API, SQLite lokal, dan target Supabase](docs/assets/architecture.svg)
+![Arsitektur ASTROVA: aplikasi Next.js, REST API, dan Supabase PostgreSQL](docs/assets/architecture.svg)
 
-**Stack saat ini:** Next.js App Router, React, TypeScript, Tailwind CSS, Next.js Route Handlers, SQLite bawaan Node.js, Three.js, React Three Fiber, Drei, dan PWA.
+**Stack saat ini:** Next.js App Router, React, TypeScript, Tailwind CSS, Next.js Route Handlers, Supabase PostgreSQL (driver `pg`), Three.js, React Three Fiber, Drei, dan PWA.
 
-**Database lokal:** SQLite dibuat otomatis di `frontend/data/astrova.sqlite`. Route server memeriksa sesi dan peran, memvalidasi jawaban, lalu menghitung XP dan reward.
+**Database:** Supabase PostgreSQL. Skema ada di `supabase/schema.sql` (jalankan sekali di SQL Editor), koneksi lewat `DATABASE_URL` di `frontend/.env.local`. Route server memeriksa sesi dan peran, memvalidasi jawaban, lalu menghitung XP dan reward. Saat `npm run dev`, akun demo dan konten awal dibuat otomatis jika kosong.
 
-**Target deployment:** Supabase PostgreSQL untuk data produksi dan Vercel untuk hosting Next.js. Supabase belum tersambung; migrasi data layer dan kebijakan database perlu dilakukan sebelum deployment.
+**Deployment:** Vercel untuk Next.js, isi `DATABASE_URL` di environment variables Vercel. Data demo tidak dibuat di production.
 
 ## Karakter 2D dan lab 3D
 
@@ -139,7 +139,7 @@ ASTROVA/
 │       ├── app/                # Next.js UI, manifest, dan API routes
 │       ├── components/         # UI siswa, guru, dan admin
 │       ├── features/avatar/    # karakter kartun 2D (SVG)
-│       ├── lib/                # autentikasi dan SQLite lokal
+│       ├── lib/                # autentikasi dan koneksi PostgreSQL
 │       ├── services/           # klien API
 │       └── types/              # model API TypeScript
 ├── .gitignore
@@ -147,11 +147,9 @@ ASTROVA/
 └── README.md
 ```
 
-## Batas deployment
+## Deployment
 
-SQLite lokal tidak dapat menjadi database produksi di Vercel. Vercel Functions menyediakan filesystem baca-saja dan `/tmp` yang bersifat sementara, sehingga file SQLite tidak bertahan sebagai penyimpanan aplikasi. Lihat [dokumentasi filesystem Vercel Functions](https://vercel.com/docs/functions/runtimes#file-system-support).
-
-Sebelum deploy ke Vercel, sambungkan API ke Supabase PostgreSQL, siapkan schema dan kebijakan akses database, lalu isi environment variables Supabase di Vercel. Jangan deploy data demo sebagai data produksi.
+Isi `DATABASE_URL` (Supabase, Transaction pooler) di environment variables Vercel. Jangan deploy akun demo sebagai data produksi: seed otomatis hanya jalan di luar production, jadi buat akun admin pertama secara manual.
 
 ## Aset visual
 
@@ -165,3 +163,7 @@ Semua aset README ini disimpan lokal di repo dan memakai palet solid ASTROVA.
 ## Lisensi
 
 Proyek ini memakai lisensi [MIT](LICENSE). Aset pihak ketiga, jika ditambahkan kemudian, tetap mengikuti lisensi masing-masing.
+
+## Akun dan kata sandi
+
+Akun anak tidak menyimpan email, jadi tidak ada tautan "lupa sandi lewat email". Guru mengatur ulang sandi siswa di kelasnya (tab Siswa & laporan), admin mengatur ulang sandi siapa pun (tab Pengguna). Sandi sementara tampil satu kali dan semua sesi lama akun itu dicabut. Semua peran dapat mengganti sandi sendiri lewat tombol "Ganti sandi" di header. Masuk dikunci 10 menit setelah 5 kali gagal (penghitung di memori server). Masuk dengan Google dan pindah ke Supabase belum dikerjakan; keduanya butuh proyek Supabase dan klien OAuth Google milik pemilik proyek.

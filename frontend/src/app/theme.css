@@ -314,3 +314,19 @@ textarea, input:not([type="radio"]):not([type="checkbox"]):not([type="range"]) {
 @keyframes pi-sway { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
 @keyframes pi-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @media (prefers-reduced-motion: reduce) { .pi-plant, .pi-sun { animation: none; } }
+
+/* Akun: ganti sandi dan atur ulang sandi, sama untuk siswa, guru, dan admin. */
+.account-menu { position: relative; }
+.password-panel > summary { cursor: pointer; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--white); color: var(--ink); font-weight: 800; font-size: 14px; list-style: none; }
+.password-panel > summary:hover { background: var(--cyan-light); }
+.password-panel > summary::-webkit-details-marker { display: none; }
+.password-panel[open] > form { position: absolute; z-index: 20; right: 0; top: calc(100% + 10px); display: grid; gap: 10px; width: min(320px, calc(100vw - 32px)); padding: 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--white); box-shadow: 0 4px 0 var(--ink); }
+.password-panel label { display: grid; gap: 4px; color: var(--ink); font-size: 13px; font-weight: 800; }
+.password-panel input { min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 10px; }
+.success-message { margin: 0; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--yellow-light); color: var(--ink); font-weight: 700; }
+.reset-result { display: inline-block; max-width: 280px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--yellow-light); color: var(--ink); font-size: 13px; white-space: normal; }
+.reset-result strong { font-family: ui-monospace, Consolas, monospace; font-size: 15px; letter-spacing: .05em; }
+.reset-confirm { display: inline-flex; gap: 10px; align-items: center; }
+.forgot-help { margin: 4px 0 0; color: var(--ink); font-size: 14px; }
+.forgot-help summary { cursor: pointer; font-weight: 800; color: var(--purple); }
+.teacher-table td:last-child { white-space: normal; }

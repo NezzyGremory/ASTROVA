@@ -284,3 +284,11 @@ export async function submitQuestAttempt(questId: number, answerId: number, refl
     learning_objective_complete: result.is_correct,
   };
 }
+
+export async function changePassword(current: string, next: string, confirmation: string): Promise<void> {
+  await request("/auth/change-password", { method: "POST", body: JSON.stringify({ current_password: current, new_password: next, new_password_confirmation: confirmation }) });
+}
+
+export async function resetPassword(role: "teacher" | "admin", userId: number): Promise<{ nickname: string; temporary_password: string }> {
+  return request(`/${role}/${role === "teacher" ? "students" : "users"}/${userId}/reset-password`, { method: "POST", body: "{}" });
+}
