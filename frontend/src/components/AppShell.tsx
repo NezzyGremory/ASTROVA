@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Brand } from "@/components/Brand";
 import AvatarPreview from "@/features/avatar/AvatarPreview";
 import { itemSwatch } from "@/features/three/avatarLook";
@@ -171,6 +171,14 @@ function PlantIllustration() {
   );
 }
 
+const googleMessages: Record<string, string> = {
+  "belum-terdaftar": "Email Google ini belum ditautkan ke akun guru atau admin. Masuk dengan kata sandi, lalu pilih Hubungkan Google.",
+  gagal: "Masuk dengan Google gagal. Coba lagi.",
+  mati: "Login Google belum diaktifkan di server.",
+  "masuk-dulu": "Masuk dengan kata sandi dulu, lalu hubungkan Google.",
+  "sudah-dipakai": "Email Google itu sudah dipakai akun lain.",
+};
+
 function LoginForm({
   intendedRole,
   busy,
@@ -190,6 +198,13 @@ function LoginForm({
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [creatingProfile, setCreatingProfile] = useState(false);
+  const [googleNote, setGoogleNote] = useState("");
+  useEffect(() => {
+    const note = new URLSearchParams(window.location.search).get("google");
+    if (!note) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    setGoogleNote(googleMessages[note] ?? "");
+  }, []);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -211,10 +226,11 @@ function LoginForm({
           <label htmlFor="password">Kata sandi</label>
           <input autoComplete={creatingProfile ? "new-password" : "current-password"} id="password" minLength={creatingProfile ? 8 : undefined} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
           {creatingProfile && <><label htmlFor="password-confirmation">Ulangi kata sandi</label><input autoComplete="new-password" id="password-confirmation" minLength={8} onChange={(event) => setConfirmation(event.target.value)} required type="password" value={confirmation} /></>}
-          {error && <p className="error-message" role="alert">{error}</p>}
+          {(error || googleNote) && <p className="error-message" role="alert">{error || googleNote}</p>}
           {!creatingProfile && <details className="forgot-help"><summary>Lupa kata sandi?</summary><p>{intendedRole === "student" ? "Minta gurumu mengatur ulang. Kamu akan diberi sandi sementara, lalu ganti sendiri lewat tombol Ganti sandi." : "Minta admin ASTROVA mengatur ulang. Kamu akan diberi sandi sementara, lalu ganti lewat tombol Ganti sandi."}</p></details>}
           <button className="primary-button" disabled={busy} type="submit">{busy ? (creatingProfile ? "Membuat profil…" : "Memeriksa akun…") : (creatingProfile ? "Buat profil" : "Masuk")}</button>
         </form>
+        {intendedRole !== "student" && !creatingProfile && <a className="secondary-button google-login" href="/api/v1/auth/google/start?mode=login">Masuk dengan Google</a>}
         {intendedRole === "student" && <button className="text-link auth-register-toggle" onClick={() => { setCreatingProfile((current) => !current); setConfirmation(""); }} type="button">{creatingProfile ? "Sudah punya akun? Masuk" : "Belum punya akun? Buat profil siswa"}</button>}
         <p className="privacy-note">Jangan bagikan kata sandi kepada teman.</p>
       </section>
@@ -435,6 +451,13 @@ function ResetPasswordButton({ role, userId, nickname }: { role: "teacher" | "ad
 }
 
 function AppHeader({ user, onLogout, busy }: { user: User; onLogout: () => void; busy: boolean }) {
+  const [linkNote, setLinkNote] = useState("");
+  useEffect(() => {
+    const note = new URLSearchParams(window.location.search).get("google");
+    if (!note) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    setLinkNote(note === "terhubung" ? "Google terhubung. Lain kali bisa masuk dengan Google." : note === "ok" ? "" : googleMessages[note] ?? "");
+  }, []);
   return (
     <header className="app-header">
       <Brand />
@@ -442,6 +465,8 @@ function AppHeader({ user, onLogout, busy }: { user: User; onLogout: () => void;
         <span className="account-avatar" aria-hidden="true">{user.nickname.slice(0, 1).toUpperCase()}</span>
         <span className="account-name">{user.nickname}</span>
         <ChangePasswordPanel />
+        {user.role !== "student" && <a className="text-link" href="/api/v1/auth/google/start?mode=link">Hubungkan Google</a>}
+        {linkNote && <span aria-live="polite" className="muted-copy">{linkNote}</span>}
         <button className="text-link" disabled={busy} onClick={onLogout} type="button">Keluar</button>
       </div>
     </header>

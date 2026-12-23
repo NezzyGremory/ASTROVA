@@ -8,9 +8,11 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL CHECK (role IN ('student', 'teacher', 'admin')),
   password_salt TEXT NOT NULL,
   password_hash TEXT NOT NULL,
+  google_email TEXT,
   created_at TEXT NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS users_nickname_lower_idx ON users (lower(nickname));
+CREATE UNIQUE INDEX IF NOT EXISTS users_google_email_idx ON users (lower(google_email));
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
