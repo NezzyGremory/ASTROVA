@@ -1,5 +1,5 @@
-const CACHE_NAME = "astrova-static-v1";
-const STATIC_ASSETS = ["/astrova-icon.svg"];
+const CACHE_NAME = "ayaluna-static-v1";
+const STATIC_ASSETS = ["/ayaluna-icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)));
@@ -15,7 +15,7 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
-  if (!url.pathname.startsWith("/_next/static/") && url.pathname !== "/astrova-icon.svg") return;
+  if (!url.pathname.startsWith("/_next/static/") && url.pathname !== "/ayaluna-icon.svg") return;
   event.respondWith(caches.match(request).then((cached) => cached ?? fetch(request).then((response) => {
     if (response.ok) {
       const copy = response.clone();

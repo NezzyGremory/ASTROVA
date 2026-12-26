@@ -161,6 +161,13 @@ CREATE TABLE IF NOT EXISTS assignment_submissions (
   submitted_at TEXT,
   PRIMARY KEY (assignment_id, student_id)
 );
+-- AYALUNA: progres tahap hafalan (satu baris per surah yang selesai). XP memakai xp_transactions dengan quest_id kosong.
+CREATE TABLE IF NOT EXISTS stage_progress (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  stage_no INTEGER NOT NULL,
+  completed_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, stage_no)
+);
 CREATE INDEX IF NOT EXISTS quests_world_published_idx ON quests(world_id, published, position);
 CREATE INDEX IF NOT EXISTS attempts_user_quest_idx ON attempts(user_id, quest_id);
 CREATE INDEX IF NOT EXISTS assignments_classroom_idx ON assignments(classroom_id, due_at);
@@ -186,3 +193,4 @@ ALTER TABLE student_inventory ENABLE ROW LEVEL SECURITY;
 ALTER TABLE simulation_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assignment_submissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE stage_progress ENABLE ROW LEVEL SECURITY;

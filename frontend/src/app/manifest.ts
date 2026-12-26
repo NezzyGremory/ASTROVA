@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ASTROVA — A Universe of Discovery",
-    short_name: "ASTROVA",
-    description: "Jelajahi sains melalui quest dan eksperimen interaktif.",
+    name: "AYALUNA — A Little Journey Through the Qur'an",
+    short_name: "AYALUNA",
+    description: "Belajar menghafal surat pendek: satu ayat, satu langkah.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FFFFFF",
-    theme_color: "#7B2FF7",
+    background_color: "#dca760",
+    theme_color: "#8c4f3d",
     icons: [
-      { src: "/astrova-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "/astrova-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
+      { src: "/ayaluna-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/ayaluna-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
     ],
   };
 }

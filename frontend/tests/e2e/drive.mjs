@@ -1,0 +1,23 @@
+import { spawn } from "node:child_process";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+const OUT = process.argv[2], BASE = "http://localhost:3100";
+const W = +(process.env.VW || 1280), H = +(process.env.VH || 900), MOBILE = process.env.MOBILE === "1";
+const stages = JSON.parse(readFileSync(new URL("../../src/content/quran.json", import.meta.url), "utf8")).stages;
+mkdirSync(OUT, { recursive: true });
+const chrome = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=9333", "--autoplay-policy=no-user-gesture-required", `--user-data-dir=${OUT}/profile`, `--window-size=${W},${H}`, "about:blank"], { stdio: "ignore" });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let list; for (let i = 0; i < 40; i++) { try { list = await (await fetch("http://localhost:9333/json/list")).json(); if (list.length) break; } catch {} await sleep(250); }
+const ws = new WebSocket(list.find((t) => t.type === "page").webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0; const pending = new Map(); const logs = [];
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } else if (d.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(d.params.type)) logs.push(d.params.type + ": " + d.params.args.map((a) => a.value ?? a.description).join(" ")); else if (d.method === "Runtime.exceptionThrown") logs.push("EXC: " + d.params.exceptionDetails.exception?.description); };
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails.exception?.description)); return r.result.result.value; };
+const shot = async (name) => { const r = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${OUT}/${name}.png`, Buffer.from(r.result.data, "base64")); };
+await send("Runtime.enable"); await send("Page.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: MOBILE });
+const clickText = (sel, text) => ev(`(() => { const b=[...document.querySelectorAll(${JSON.stringify(sel)})].find(x=>x.textContent.trim().startsWith(${JSON.stringify(text)})&&!x.disabled); if(!b) return false; b.click(); return true; })()`);
+const must = async (ok, msg) => { if (!ok) { await shot("FAIL"); console.log("LOGS", logs.join("\n")); throw new Error("GAGAL: " + msg); } console.log("ok:", msg); };
+const waitFor = async (expr, msg, tries = 40) => { for (let i = 0; i < tries; i++) { if (await ev(expr)) return true; await sleep(250); } await must(false, msg); };
+const steps = { sleep, ev, shot, send, clickText, must, waitFor, stages, logs, BASE, OUT, close: () => { ws.close(); chrome.kill(); } };
+export default steps;

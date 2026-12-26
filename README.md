@@ -1,3 +1,14 @@
+# AYALUNA
+
+**Satu Ayat, Satu Langkah, Menuju Hafalan Terbaik.** — A Little Journey Through the Qur'an.
+
+Aplikasi web untuk anak SD menghafal surat pendek: dengar, ulangi, baca, latihan, lalu karakter pixel art naik tangga menuju rumah pohon. Adaptasi dari ASTROVA (fondasi Next.js/Postgres dipertahankan). Dokumen: `docs/AYALUNA_*.md`. Cakupan: 38 tahap (Al-Fatihah + Juz 'Amma, An-Nas sampai An-Naba'), 571 ayat, tiap tahap diakhiri ujian singkat "lengkapi surah". Masuk dengan nama panggilan + sandi atau Google (tanpa fitur guru/admin). Login Google butuh `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di `frontend/.env.local`, provider Google aktif di Supabase Auth, dan redirect URL `<alamat-situs>/api/v1/auth/google/callback` terdaftar. Jalankan: `cd frontend && npm install && npm run build && npm start` (butuh `DATABASE_URL`, lihat `frontend/.env.example`). Tes: `npm test`.
+
+Sumber konten: teks Al-Qur'an, terjemahan Kemenag, dan transliterasi dari Tanzil Project (tanzil.net, CC BY 3.0, tidak boleh diubah); audio dari EveryAyah.com (Mishary Alafasy). Konten perlu ditinjau guru PAI sebelum rilis.
+
+---
+Dokumentasi ASTROVA asli (riwayat):
+
 <div align="center">
   <img src="docs/assets/astrova-logo.svg" width="460" alt="ASTROVA — A Universe of Discovery" />
   <p><strong>Play. Learn. Discover.</strong><br />Petualangan belajar sains untuk siswa, guru, dan pengelola.</p>

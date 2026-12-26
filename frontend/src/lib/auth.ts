@@ -52,13 +52,6 @@ export async function setPassword(userId: number, password: string, keepToken?: 
   await run("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?", userId, keepToken ? tokenHash(keepToken) : "");
 }
 
-// Tanpa karakter yang mudah tertukar (0/O, 1/l/I) supaya mudah dibacakan guru ke siswa.
-export function temporaryPassword() {
-  const letters = "abcdefghjkmnpqrstuvwxyz", digits = "23456789";
-  const pick = (set: string) => set[randomBytes(1)[0] % set.length];
-  return Array.from({ length: 6 }, () => pick(letters)).join("") + Array.from({ length: 3 }, () => pick(digits)).join("");
-}
-
 // shortcut: penghitung di memori proses, hilang saat server restart dan tidak dibagi antar instance; pindahkan ke tabel saat deploy multi-instance.
 const failures = new Map<string, { count: number; until: number }>();
 const MAX_FAILURES = 5, LOCK_MS = 10 * 60 * 1000;
