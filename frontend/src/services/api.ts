@@ -77,7 +77,7 @@ export async function changePassword(current: string, next: string, confirmation
 }
 
 
-export type JourneyState = { completed: number[]; xp: number };
+export type JourneyState = { completed: number[]; xp: number; dates?: Record<number, string> };
 export type StageCompletion = JourneyState & { xp_awarded: number; milestone: boolean; finished: boolean };
 
 export async function journey(): Promise<JourneyState> {

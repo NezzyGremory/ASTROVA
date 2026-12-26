@@ -1,15 +1,14 @@
-// Logo: bulan sabit (Luna) di atas tiga anak tangga (satu langkah demi satu langkah) dengan tunas hijau di puncak.
+// Logo: bulan sabit dan bintang di atas mushaf terbuka (satu ayat, satu langkah).
 export function LogoMark({ size = 44 }: { size?: number }) {
   return (
     <svg aria-hidden="true" className="logo-mark" height={size} viewBox="0 0 64 64" width={size}>
-      <rect fill="#4a2a1e" height="64" rx="18" width="64" />
-      <circle cx="27" cy="25" fill="#f2a23a" r="14" />
-      <circle cx="33" cy="21" fill="#4a2a1e" r="12" />
-      <rect fill="#fff8ee" height="9" rx="2" width="13" x="10" y="45" />
-      <rect fill="#fff8ee" height="15" rx="2" width="13" x="25" y="39" />
-      <rect fill="#fff8ee" height="21" rx="2" width="13" x="40" y="33" />
-      <path d="M46.500 31c-5-1-6.500-5-5.500-9 4 0 7 2.500 5.500 9z" fill="#4fb04f" />
-      <path d="M47 31c1-5 4-7 8-6.500-.500 4-3 6.500-8 6.500z" fill="#7fd07a" />
+      <circle cx="30" cy="22" fill="#ffc83d" r="14" />
+      <circle cx="36" cy="18" fill="#fff" r="12" />
+      <path d="m47 8 1.800 4.200L53 14l-4.200 1.800L47 20l-1.800-4.200L41 14l4.200-1.800z" fill="#ffc83d" />
+      <path d="M6 36q13-5 26 3 13-8 26-3v18q-13-5-26 3-13-8-26-3z" fill="#7c4dcc" />
+      <path d="M10 38q11-3 22 4 11-7 22-4v12q-11-3-22 4-11-7-22-4z" fill="#f3ecff" />
+      <path d="M32 42v14" stroke="#4b2a99" strokeWidth="2" />
+      <path d="M15 44q6-1 12 2M15 48q6-1 12 2M37 46q6-3 12-2M37 50q6-3 12-2" fill="none" stroke="#b9a3ec" strokeLinecap="round" strokeWidth="1.600" />
     </svg>
   );
 }
@@ -20,7 +19,7 @@ export function Brand({ light = false }: { light?: boolean }) {
       <LogoMark />
       <span className="brand-wordmark">
         <strong>AYALUNA</strong>
-        <small>A Little Journey Through the Qur&apos;an</small>
+        <small>Satu Ayat, Satu Langkah, Menuju Hafalan Terbaik</small>
       </span>
     </div>
   );

@@ -1,12 +1,14 @@
 // Adegan 2D vektor: digambar sekali dengan kode (bentuk halus berlapis, palet tetap), lalu ditampilkan sebagai kanvas.
-import { C, Pix, rng, leafBlob } from "./pixel";
-import { DOOR, GROUND_Y, HOUSE_X, LAND_HALF, PLATFORM_END, PLATFORM_Y, STAGE_COUNT, STAIR_STEPS, TREE_SHIFT, VIEW_H, WORLD_W, landing, surfaceY } from "./geometry";
+import { C, Pix, rng, leafBlob, shade } from "./pixel";
+import { DOOR, GROUND_Y, HOUSE_X, ISLANDS, LAND_HALF, PLATFORM_END, PLATFORM_Y, STAGE_COUNT, STAIR_STEPS, TREE_SHIFT, VIEW_H, WORLD_W, landing, surfaceY } from "./geometry";
 
 const W = WORLD_W, H = VIEW_H;
 const LEAF = { dark: C.leafDark, mid: C.leafMid, light: C.leaf, hi: C.leafHi };
 const LEAF_LIGHT = { dark: C.leafMid, mid: C.leaf, light: C.leafHi, hi: C.leafPale };
 const FOREST = { dark: C.forestDark, mid: C.forest, light: C.forestHi, hi: C.leafHi };
+const DEEP = { dark: "#2c6a66", mid: "#3d8c78", light: "#5fb58a", hi: "#8fd5a0" };
 const TREE_X = 1320; // koordinat rancangan awal; digeser TREE_SHIFT saat digambar
+const TREE_ISLAND = { x0: TREE_X + TREE_SHIFT - 100, x1: WORLD_W + 4 };
 const HOUSE = { x: HOUSE_X, w: 98, top: 24, peak: 2 };
 
 export type SceneLayers = { sky: Pix; far: Pix; mid: Pix; back: Pix; main: Pix; canopy: Pix; front: Pix; doorClosed: Pix; doorOpen: Pix };
@@ -23,6 +25,12 @@ function drawSky(g: Pix) {
   g.alpha(0.3, () => g.disc(150, 50, 31, "#fff"));
   g.disc(150, 50, 19, C.sun, "#f3c75a", 1);
   g.disc(145, 45, 10, C.sunHi);
+  for (let i = 0; i < 7; i++) { // berkas cahaya matahari
+    const a = 0.25 + i * 0.2;
+    g.alpha(0.07, () => g.poly([[150, 50], [150 + Math.cos(a) * 900, 50 + Math.sin(a) * 900], [150 + Math.cos(a + 0.09) * 900, 50 + Math.sin(a + 0.09) * 900]], "#fff"));
+  }
+  const rand = rng(8);
+  for (let x = 30; x < W; x += 110 + Math.floor(rand() * 120)) g.alpha(0.55 + rand() * 0.35, () => g.draw(cloudSprite(Math.floor(rand() * 3)), x, 8 + rand() * 100));
 }
 
 function mountain(g: Pix, cx: number, base: number, h: number, half: number, rand: () => number) {
@@ -35,7 +43,7 @@ function mountain(g: Pix, cx: number, base: number, h: number, half: number, ran
   for (let i = 1; i <= 6; i++) shade.push([cx + (half * 0.1 + (i / 6) * half * 0.9) + (rand() - 0.5) * 4, peak[1] + (h * i) / 6]);
   shade.push([cx + half, base], [cx + half * 0.18, base]);
   g.poly(shade, C.mtnShade);
-  // topi salju
+  for (let i = 0; i < 5; i++) { const t = 0.25 + i * 0.13, lx = cx - half * t * 0.8, ly = peak[1] + h * (0.2 + i * 0.14); g.line(lx, ly, lx + half * 0.2, ly + h * 0.1, C.mtnShade, 0.9); g.line(lx + half * 0.5, ly - 2, lx + half * 0.65, ly + 4, "#aebbea", 0.8); }
   const sh = h * 0.28;
   g.poly([[cx, peak[1] - 0.5], [cx - sh * 0.9, peak[1] + sh], [cx - sh * 0.5, peak[1] + sh * 0.78], [cx - sh * 0.2, peak[1] + sh * 1.05], [cx + sh * 0.15, peak[1] + sh * 0.8], [cx + sh * 0.55, peak[1] + sh * 1.02], [cx + sh * 0.9, peak[1] + sh]], C.snow);
   g.alpha(0.25, () => g.poly([[cx, peak[1] + 2], [cx + sh * 0.9, peak[1] + sh], [cx + sh * 0.5, peak[1] + sh * 1.02], [cx + sh * 0.15, peak[1] + sh * 0.8]], "#c9b4a0"));
@@ -56,6 +64,9 @@ function mosque(g: Pix, x: number, y: number) {
 }
 
 function drawFar(g: Pix) {
+  const hazeRand = rng(5);
+  for (let cx = 90; cx < W; cx += 150 + Math.floor(hazeRand() * 80)) mountain(g, cx, 172, 40 + Math.floor(hazeRand() * 24), 40 + hazeRand() * 20, hazeRand);
+  g.ctx.save(); g.ctx.globalCompositeOperation = "source-atop"; g.ctx.fillStyle = "rgba(214, 232, 248, .62)"; g.ctx.fillRect(0, 0, W, H); g.ctx.restore();
   const rand = rng(11);
   for (let cx = 180; cx < W; cx += 220 + Math.floor(rand() * 90)) mountain(g, cx, 172, 70 + Math.floor(rand() * 38), 58 + rand() * 30, rand);
   g.alpha(0.5, () => g.r(0, 150, W, 40, "#ffffff"));
@@ -72,9 +83,11 @@ function roundTree(g: Pix, x: number, y: number, r: number, rand: () => number, 
 function drawMid(g: Pix) {
   const rand = rng(23);
   const top = (x: number) => 170 + Math.sin(x / 130 + 1) * 11 + Math.sin(x / 47) * 3;
+  for (let x = 4; x < W; x += 20 + Math.floor(rand() * 16)) roundTree(g, x, top(x) - 16 - rand() * 6, 8 + rand() * 5, rand, { dark: "#4d8f86", mid: "#63a99a", light: "#82c3a9", hi: "#a6dcb8" });
   g.hill(0, W, top, H, C.hillMid, C.hillMidHi);
+  for (let i = 0; i < W / 5; i++) { const x = rand() * W; g.disc(x, top(x) + 8 + rand() * (H - top(x) - 10), 0.55 + rand() * 0.45, C.flower[Math.floor(rand() * 4)]); }
   g.alpha(0.35, () => g.hill(0, W, (x) => top(x) + 14 + Math.sin(x / 60) * 3, H, C.hillMidDark));
-  for (let x = 20; x < W; x += 34 + Math.floor(rand() * 40)) roundTree(g, x, top(x) - 2, 6 + rand() * 4, rand);
+  for (let x = 10; x < W; x += 16 + Math.floor(rand() * 18)) roundTree(g, x, top(x) - 4 - rand() * 6, 9 + rand() * 6, rand, DEEP);
 }
 
 function tree(g: Pix, x: number, base: number, trunkH: number, r: number, rand: () => number) {
@@ -87,28 +100,74 @@ function tree(g: Pix, x: number, base: number, trunkH: number, r: number, rand: 
   leafBlob(g, x, top - r * 0.15, r, FOREST, rand);
 }
 
+function drawIslets(g: Pix, rand: () => number) { // pulau mungil melayang di langit
+  for (const { x0, x1, y } of ISLANDS) {
+    const w = 40 + rand() * 26, cx = x0 + (x1 - x0) * (0.25 + rand() * 0.5);
+    for (const iy of [y - 78 - rand() * 16, y + 58 + rand() * 12]) {
+      if (iy < 14 || iy > H - 30) continue;
+      island(g, cx - w / 2, cx + w / 2, iy, rand, 15, true);
+      leafBlob(g, cx - 4 + rand() * 8, iy - 5, 5 + rand() * 3, LEAF, rand);
+      g.disc(cx + w / 4, iy - 1, 1.2, C.flower[Math.floor(rand() * 4)]);
+    }
+  }
+}
+
 function drawBack(g: Pix) {
   const rand = rng(37);
-  for (let x = 40; x < W - 120; x += 70 + Math.floor(rand() * 60)) {
-    if (x > HOUSE.x - 34 && x < HOUSE.x + 226) continue;
-    tree(g, x, GROUND_Y - 2, 40 + Math.floor(rand() * 26), 20 + Math.floor(rand() * 10), rand);
+  drawIslets(g, rng(71));
+  for (const { x0, x1, y } of ISLANDS) for (let x = x0 + 14; x < x1 - 10; x += 60 + Math.floor(rand() * 40)) tree(g, x, y - 2, 30 + Math.floor(rand() * 22), 15 + Math.floor(rand() * 8), rand);
+  for (let x = TREE_ISLAND.x0 + 8; x < TREE_X + TREE_SHIFT - 48; x += 40) tree(g, x, GROUND_Y - 2, 26 + Math.floor(rand() * 16), 14 + Math.floor(rand() * 6), rand);
+}
+
+// Pulau melayang: badan batu berlapis yang meruncing ke bawah, tutup rumput bergelombang, sulur, panji, dan lampu.
+function island(g: Pix, x0: number, x1: number, y: number, rand: () => number, deep = 34, small = false) {
+  const c = g.ctx, w = x1 - x0, pts: Array<[number, number]> = [];
+  for (let x = x0; x <= x1; x += 3) { const e = Math.max(0, 1 - Math.abs(2 * ((x - x0) / w) - 1) ** 1.5); pts.push([x, y + 8 + e * (deep - 8) + (rand() - 0.5) * 3 * e]); }
+  const body = () => { c.beginPath(); c.moveTo(x0 - 2, y); for (const [x, yy] of pts) c.lineTo(x, yy); c.lineTo(x1 + 2, y); c.closePath(); };
+  body(); c.fillStyle = C.soil; c.fill();
+  c.save(); body(); c.clip();
+  for (let yy = y + 8; yy < y + deep + 4; yy += 6) {
+    c.beginPath(); for (let x = x0; x <= x1; x += 4) { const py = yy + Math.sin(x / 7 + yy) * 1.2; if (x === x0) c.moveTo(x, py); else c.lineTo(x, py); }
+    c.strokeStyle = (yy - y) % 12 < 6 ? C.soilMid : C.soilDark; c.lineWidth = 1.4; c.stroke();
   }
+  for (let i = 0; i < w / 12; i++) { const sx = x0 + rand() * w, sy = y + 9 + rand() * (deep - 12); g.oval(sx, sy, 2.4 + rand() * 3, 1.3 + rand(), rand() < 0.5 ? C.stoneDark : C.stone); }
+  for (let i = 0; i < w / 40; i++) { // retakan batu
+    const rx = x0 + 10 + rand() * (w - 20), ry = y + 9 + rand() * 6;
+    g.line(rx, ry, rx + 2 - rand() * 4, ry + 4, C.soilDark, 0.8); g.line(rx + 1, ry + 4, rx + 3 - rand() * 5, ry + 8, C.soilDark, 0.7);
+  }
+  for (let i = 0; i < w / 30; i++) { const mx = x0 + rand() * w; g.oval(mx, y + 8 + rand() * 4, 3 + rand() * 4, 1.2, C.grassDark); g.oval(mx - 1, y + 7.6, 2, 0.7, C.grass); }
+  g.alpha(0.28, () => g.poly([[x1 - w * 0.3, y], [x1 + 2, y], [x1 + 2, y + deep], [x1 - w * 0.12, y + deep]], "#2a1740"));
+  c.restore();
+  c.beginPath(); c.moveTo(x0 - 2, y); for (const [x, yy] of pts) c.lineTo(x, yy); c.lineTo(x1 + 2, y); c.strokeStyle = C.soilDark; c.lineWidth = 0.9; c.stroke();
+  const cap = (d: number, color: string) => {
+    c.beginPath(); c.moveTo(x0 - 2, y); c.lineTo(x1 + 2, y);
+    for (let x = x1 + 2; x >= x0 - 2; x -= 2) c.lineTo(x, y + d + Math.sin(x / 3.1) * 1.3 + (Math.floor(x / 11) % 3 === 0 ? 2.5 : 0));
+    c.closePath(); c.fillStyle = color; c.fill();
+  };
+  cap(6, C.grassDark); cap(3.6, C.grass);
+  g.alpha(0.7, () => g.r(x0 + 4, y + 0.2, w - 8, 1.3, "#f0dca4"));
+  c.beginPath(); c.moveTo(x0 - 2, y); c.lineTo(x1 + 2, y); c.strokeStyle = C.grassHi; c.lineWidth = 1.2; c.stroke();
+  if (small) return;
+  for (let x = x0 + 8; x < x1 - 6; x += 12 + rand() * 14) { // sulur menjuntai
+    const len = 4 + rand() * 8; g.line(x, y + 6, x + 0.6, y + 6 + len, C.leafMid, 0.9); g.disc(x + 0.6, y + 6 + len, 1, C.leaf); g.disc(x - 1, y + 6 + len * 0.5, 0.9, C.leafHi);
+  }
+  const bx = x0 + w * (0.35 + rand() * 0.3); // panji ungu di dinding batu
+  g.line(bx, y + 8, bx, y + 10, C.woodDark, 1);
+  g.poly([[bx - 3.6, y + 10], [bx + 3.6, y + 10], [bx + 3.6, y + 20], [bx, y + 17.5], [bx - 3.6, y + 20]], C.roof, C.outline, 0.5);
+  g.disc(bx - 0.4, y + 13.5, 1.4, "#ffc83d"); g.disc(bx + 0.4, y + 13.1, 1.2, C.roof);
+}
+
+function lantern(g: Pix, x: number, y: number) {
+  g.rr(x, y - 15, 1.6, 17, 0.6, C.woodDark, C.outline, 0.4);
+  g.rr(x - 2, y - 21, 5.6, 7, 1.4, C.glow, C.outline, 0.5); g.r(x - 0.6, y - 19.5, 2.8, 4, C.glowHi);
+  g.poly([[x - 3, y - 21], [x + 1, y - 24], [x + 4.6, y - 21]], C.woodDark, C.outline, 0.4);
 }
 
 function drawGround(g: Pix) {
   const rand = rng(5);
-  g.r(0, GROUND_Y, W, H - GROUND_Y, C.soil);
-  // lapisan rumput dengan tepi bergelombang
-  const c = g.ctx;
-  c.beginPath(); c.moveTo(0, GROUND_Y + 12);
-  for (let x = 0; x <= W; x += 3) c.lineTo(x, GROUND_Y + 8 + Math.sin(x / 11) * 1.8 + Math.sin(x / 4.3) * 0.8);
-  c.lineTo(W, GROUND_Y - 4); c.lineTo(0, GROUND_Y - 4); c.closePath(); c.fillStyle = C.grassDark; c.fill();
-  c.beginPath(); c.moveTo(0, GROUND_Y + 6);
-  for (let x = 0; x <= W; x += 3) c.lineTo(x, GROUND_Y + 5 + Math.sin(x / 9 + 2) * 1.4);
-  c.lineTo(W, GROUND_Y - 4); c.lineTo(0, GROUND_Y - 4); c.closePath(); c.fillStyle = C.grass; c.fill();
-  c.beginPath(); for (let x = 0; x <= W; x += 3) (x === 0 ? c.moveTo(x, GROUND_Y + Math.sin(x / 13) * 0.8) : c.lineTo(x, GROUND_Y + Math.sin(x / 13) * 0.8)); c.strokeStyle = C.grassHi; c.lineWidth = 1.6; c.stroke();
-  for (let i = 0; i < W / 3; i++) g.oval(rand() * W, GROUND_Y + 16 + rand() * (H - GROUND_Y - 16), 0.8 + rand() * 1.4, 0.5 + rand() * 0.8, rand() < 0.5 ? C.soilMid : C.soilDark);
-  for (let i = 0; i < W / 40; i++) { const x = rand() * W, y = GROUND_Y + 18 + rand() * 12; g.oval(x, y, 3.2, 2, C.stoneDark); g.oval(x - 0.4, y - 0.5, 2.6, 1.5, C.stone); g.oval(x - 1, y - 0.9, 1, 0.6, C.stoneHi); }
+  for (const { x0, x1, y } of ISLANDS) { island(g, x0, x1, y, rand); lantern(g, Math.max(x0 + 8, x1 - 150), y); }
+  island(g, TREE_ISLAND.x0, TREE_ISLAND.x1, GROUND_Y, rand, H - GROUND_Y + 2);
+  lantern(g, TREE_ISLAND.x0 + 14, GROUND_Y);
 }
 
 function plank(g: Pix, x: number, y: number, w: number) {
@@ -130,48 +189,35 @@ function flag(g: Pix, px: number, py: number) {
 
 function drawWalkway(g: Pix) {
   const start = landing(1).x - LAND_HALF, end = PLATFORM_END;
-  // tiang penyangga dan palang silang
-  const posts: number[] = [];
-  for (let x = start + 4; x < end; x += 40) posts.push(x);
-  posts.forEach((x, i) => {
-    const top = surfaceY(x + 2);
-    if (i < posts.length - 1) { const t2 = surfaceY(posts[i + 1] + 2); g.line(x + 4, Math.min(GROUND_Y - 4, top + 14), posts[i + 1], Math.min(GROUND_Y - 4, t2 + 14) + 20, C.woodDark, 1.2); }
-    g.rr(x, top + 4, 4.4, GROUND_Y - top - 2, 1, C.woodMid, C.outline, 0.7);
-    g.r(x + 0.7, top + 5, 1, GROUND_Y - top - 4, C.woodHi);
-    g.r(x + 3, top + 5, 1, GROUND_Y - top - 4, C.woodDark);
-  });
-  for (let no = 1; no <= STAGE_COUNT; no++) {
-    const a = landing(no);
-    plank(g, a.x - LAND_HALF, a.y, LAND_HALF * 2);
-    if (no < STAGE_COUNT) {
-      const b = landing(no + 1), s = a.x + LAND_HALF, e = b.x - LAND_HALF, tw = (e - s) / STAIR_STEPS;
-      if (a.y === b.y) plank(g, s, a.y, e - s);
-      else for (let k = 0; k < STAIR_STEPS; k++) {
-        const x = s + k * tw, w = tw, y = surfaceY(x + 1);
-        g.alpha(0.18, () => g.r(x, y + 6, w, 2, "#000"));
-        g.rr(x, y, w + 0.4, 3.2, 1, C.wood, C.outline, 0.6); g.r(x + 0.5, y + 0.5, w - 0.6, 0.9, C.woodHi);
-        g.rr(x, y + 3, w + 0.4, 3.2, 0.8, C.woodDark, C.outline, 0.5);
-      }
+  for (let no = 1; no < STAGE_COUNT; no++) {
+    const a = landing(no), b = landing(no + 1);
+    if (a.y === b.y) continue;
+    const s = a.x + LAND_HALF, e = b.x - LAND_HALF, tw = (e - s) / STAIR_STEPS;
+    g.line(s, a.y + 7, e, b.y + 7, C.woodDark, 2.2); g.line(s, a.y + 8.4, e, b.y + 8.4, C.woodDeep, 0.9);
+    for (let k = 0; k < STAIR_STEPS; k++) {
+      const x = s + k * tw, y = surfaceY(x + 1);
+      g.alpha(0.18, () => g.r(x, y + 6, tw, 2, "#000"));
+      g.rr(x, y, tw + 0.4, 3.2, 1, C.wood, C.outline, 0.6); g.r(x + 0.5, y + 0.5, tw - 0.6, 0.9, C.woodHi);
+      g.rr(x, y + 3, tw + 0.4, 3.2, 0.8, C.woodDark, C.outline, 0.5);
     }
+    g.line(s, a.y - 11, e, b.y - 11, C.woodDark, 1.1); g.line(s, a.y - 7, e, b.y - 7, C.woodMid, 0.8); // tali pegangan
   }
-  plank(g, landing(STAGE_COUNT).x + LAND_HALF, PLATFORM_Y, PLATFORM_END - landing(STAGE_COUNT).x - LAND_HALF);
-  // tangga masuk dari tanah
-  for (let k = 0; k < 3; k++) {
-    const x = landing(1).x - LAND_HALF - 33 + k * 11, y = GROUND_Y - 3 - k * 3;
-    g.rr(x, y, 11.4, 3, 0.8, C.wood, C.outline, 0.6); g.r(x + 0.5, y + 0.4, 10, 0.8, C.woodHi);
-    g.rr(x, y + 3, 11.4, GROUND_Y - y, 0.5, C.woodDark, C.outline, 0.5);
-  }
-  // pagar tali: tiang kecil berkepala bulat dan dua tali menjuntai
+  const last = landing(STAGE_COUNT).x + LAND_HALF;
+  plank(g, last, PLATFORM_Y, PLATFORM_END - last);
+  const cx = TREE_X + TREE_SHIFT;
+  g.line(cx - 36, 112, last + 4, PLATFORM_Y + 6, C.woodDark, 2.6); g.line(cx - 36, 150, last + 2, PLATFORM_Y + 7, C.woodDark, 2.2);
   const rails: number[] = [];
-  for (let x = start + 2; x < end; x += 22) if (!(x > HOUSE.x - 6 && x < HOUSE.x + HOUSE.w + 4)) rails.push(x);
+  for (let x = start + 2; x < end; x += 22) {
+    if (x > HOUSE.x - 6 && x < HOUSE.x + HOUSE.w + 4) continue;
+    if (ISLANDS.some((i) => x >= i.x0 + 6 && x <= i.x1 - 6) || x >= last - 6) rails.push(x);
+  }
   rails.forEach((x, i) => {
     const s = surfaceY(x);
     g.rr(x - 0.9, s - 12, 1.8, 12, 0.8, C.woodMid, C.outline, 0.4); g.disc(x, s - 12.4, 1.5, C.woodHi, C.outline, 0.4);
     const nx = rails[i + 1];
-    if (nx !== undefined && nx - x < 24) {
-      const s2 = surfaceY(nx);
-      g.curve(x, s - 11, (x + nx) / 2, Math.max(s, s2) - 6, nx, s2 - 11, C.woodDark, 1.1);
-      g.curve(x, s - 7, (x + nx) / 2, Math.max(s, s2) - 3, nx, s2 - 7, C.woodMid, 0.8);
+    if (nx !== undefined && nx - x < 24 && surfaceY(nx) === s) {
+      g.curve(x, s - 11, (x + nx) / 2, s - 6, nx, s - 11, C.woodDark, 1.1);
+      g.curve(x, s - 7, (x + nx) / 2, s - 3, nx, s - 7, C.woodMid, 0.8);
     }
   });
   for (let no = 1; no <= STAGE_COUNT; no++) { const a = landing(no); flag(g, a.x + 11, a.y - 30); }
@@ -186,6 +232,12 @@ function drawTree(g: Pix) {
   const side = (f: number, t: number): Array<[number, number]> => [...ys.map((y): [number, number] => [cx + hwAt(y) * f, y]), ...ys.slice().reverse().map((y): [number, number] => [cx + hwAt(y) * t, y])];
   g.poly(side(-1, 1), C.woodMid, C.outline, 1.2);
   g.poly([...ys.map((y): [number, number] => [cx - hwAt(y), y]), ...ys.slice().reverse().map((y): [number, number] => [cx - hwAt(y) * 0.1, y])], C.wood);
+  for (let y = 26; y < GROUND_Y; y += 6) { // serat kulit kayu, lumut, dan sorot
+    const hw = hwAt(y), bx = cx - hw * 0.85 + rand() * hw * 1.7, len = 4 + rand() * 7;
+    g.line(bx, y, bx + 0.7, y + len, C.woodDark, 0.9);
+    if (rand() < 0.5) g.line(bx - 2, y + 1, bx - 1.6, y + len - 1, C.woodHi, 0.7);
+    if (rand() < 0.12) { g.oval(bx, y, 3.2, 1.6, C.leafMid); g.oval(bx - 0.6, y - 0.4, 1.8, 0.8, C.leafHi); }
+  }
   g.poly([...ys.map((y): [number, number] => [cx - hwAt(y), y]), ...ys.slice().reverse().map((y): [number, number] => [cx - hwAt(y) * 0.78, y])], C.woodHi);
   g.poly([...ys.map((y): [number, number] => [cx + hwAt(y) * 0.4, y]), ...ys.slice().reverse().map((y): [number, number] => [cx + hwAt(y), y])], C.woodDark);
   for (let i = 0; i < 22; i++) { const x = cx - 40 + rand() * 80, y = 30 + rand() * 140; g.curve(x, y, x + (rand() - 0.5) * 6, y + 8, x + (rand() - 0.5) * 3, y + 14 + rand() * 10, rand() < 0.65 ? C.woodDark : C.woodHi, 0.9); }
@@ -226,6 +278,10 @@ function drawHouse(g: Pix) {
   g.alpha(0.55, () => { g.disc(x + w - 22, HOUSE.peak - 2, 3, "#fff"); g.disc(x + w - 19, HOUSE.peak - 7, 4, "#fff"); });
   // bulan sabit di puncak atap
   g.disc(cx, HOUSE.peak - 5, 3.4, "#f2a23a", C.outline, 0.6); g.disc(cx + 1.5, HOUSE.peak - 6, 2.9, C.roof);
+  const bx = x + w + ov - 3; // panji bulan sabit di tepi atap
+  g.line(bx - 5, top + 4, bx + 5, top + 4, C.woodDark, 1);
+  g.poly([[bx - 4.5, top + 4], [bx + 4.5, top + 4], [bx + 4.5, top + 24], [bx, top + 20], [bx - 4.5, top + 24]], C.roof, C.outline, 0.7);
+  g.disc(bx - 0.5, top + 11, 2.6, "#ffd35c"); g.disc(bx + 0.6, top + 10.4, 2.3, C.roof);
   g.line(x - 7, top + 4, x - 7, top + 8, C.outline, 0.6); g.rr(x - 9, top + 8, 4, 6, 1.5, C.glow, C.outline, 0.6);
 }
 
@@ -252,13 +308,15 @@ function flower(g: Pix, x: number, y: number, h: number, color: string) {
 
 function drawFront(g: Pix) {
   const rand = rng(63);
-  for (let x = 0; x < W; x += 3 + Math.floor(rand() * 6)) {
-    const h = 4 + Math.floor(rand() * 5);
-    g.poly([[x, GROUND_Y + 6], [x + 0.8, GROUND_Y + 6 - h], [x + 2, GROUND_Y + 6]], rand() < 0.5 ? C.grassDark : C.grass);
+  const spots = [...ISLANDS.map(({ x0, x1, y }) => ({ x0, x1, y })), { x0: TREE_ISLAND.x0, x1: TREE_ISLAND.x1, y: GROUND_Y }];
+  for (const { x0, x1, y } of spots) {
+    for (let x = x0; x < x1; x += 3 + Math.floor(rand() * 6)) {
+      const h = 3 + Math.floor(rand() * 5);
+      g.poly([[x, y + 4], [x + 0.8, y + 4 - h], [x + 2, y + 4]], rand() < 0.5 ? C.grassDark : C.grass);
+    }
+    for (let i = 0; i < (x1 - x0) / 28; i++) flower(g, x0 + 6 + Math.floor(rand() * (x1 - x0 - 12)), y + 4, 5 + Math.floor(rand() * 5), C.flower[Math.floor(rand() * 4)]);
+    for (let x = x0 + 24; x < x1 - 10; x += 120 + Math.floor(rand() * 60)) leafBlob(g, x, y - 1, 7, LEAF, rand);
   }
-  for (let i = 0; i < W / 30; i++) flower(g, Math.floor(rand() * W), GROUND_Y + 6, 6 + Math.floor(rand() * 5), C.flower[Math.floor(rand() * 4)]);
-  for (let x = 60; x < W; x += 230 + Math.floor(rand() * 120)) leafBlob(g, x, GROUND_Y - 1, 8, LEAF, rand);
-  for (let x = 190; x < W; x += 300 + Math.floor(rand() * 150)) { g.oval(x, GROUND_Y + 4, 5, 3.4, C.stoneDark, 0, C.outline, 0.6); g.oval(x - 0.7, GROUND_Y + 3, 4, 2.4, C.stone); g.oval(x - 1.6, GROUND_Y + 2.2, 1.6, 0.9, C.stoneHi); }
 }
 
 function shifted(g: Pix, draw: (g: Pix) => void) {
@@ -282,7 +340,7 @@ export function cloudSprite(variant: number): Pix {
 }
 
 export function birdSprite(frame: number): Pix {
-  const g = new Pix(12, 8, 4), c = C.outline;
+  const g = new Pix(12, 8, 4), c = "#6a5a8a";
   if (frame === 0) { g.curve(0.5, 4, 3, 0, 6, 4, c, 1); g.curve(6, 4, 9, 0, 11.5, 4, c, 1); }
   else { g.curve(0.5, 3, 3, 6, 6, 4, c, 1); g.curve(6, 4, 9, 6, 11.5, 3, c, 1); }
   return g;

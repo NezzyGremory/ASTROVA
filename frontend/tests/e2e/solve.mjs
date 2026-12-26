@@ -3,7 +3,7 @@ export function makeSolve(S){
   // Jawaban benar = pilihan yang bila mengisi celah membentuk salah satu ayat asli.
   async function solveExam(st, no, wrongFirst = false) {
     const ayat = JSON.stringify(st.ayahs.map((a) => a.ar));
-    for (let q = 0; q < Math.min(5, st.ayahs.length); q++) {
+    for (let q = 0; q < Math.min(3, st.ayahs.length); q++) {
       await waitFor("!!document.querySelector('.exam-ayah .gap-box') && !document.querySelector('.choice:disabled')", `tahap ${no}: soal ${q + 1}`);
       const idx = await ev(`(() => { const norm = (t) => t.replace(/\\s+/g, " ").trim(); const text = document.querySelector('.exam-ayah .arabic').textContent; const set = ${ayat}; const opts = [...document.querySelectorAll('.choice')].map((b) => b.textContent);
         return opts.findIndex((o) => set.includes(norm(text.replace("…", o)))); })()`);
@@ -11,7 +11,7 @@ export function makeSolve(S){
       const pick = wrongFirst ? (idx + 1) % 3 : idx;
       await ev(`document.querySelectorAll('.choice')[${pick}].click()`); await sleep(120);
       await must(await ev("!!document.querySelector('.practice-feedback.is-good')") === !wrongFirst, `tahap ${no}: soal ${q + 1} ${wrongFirst ? "salah ditandai" : "benar"}`);
-      await clickText(".practice .primary-button", q + 1 === Math.min(5, st.ayahs.length) ? "Lihat hasil" : "Soal berikutnya"); await sleep(120);
+      await clickText(".practice .primary-button", q + 1 === Math.min(3, st.ayahs.length) ? "Lihat hasil" : "Soal berikutnya"); await sleep(120);
     }
     if (wrongFirst) {
       await must(await ev("document.body.innerText.includes('Belum lulus')"), `tahap ${no}: ujian salah semua tidak lulus`);

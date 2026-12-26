@@ -70,7 +70,7 @@ export function practiceStage(stage: Stage, rng: Rng = Math.random): Stage {
 // Pilihan jawaban selalu potongan ayat asli lain (surah yang sama dulu), tidak pernah teks buatan.
 export type ExamPart = { text: string; gap: boolean };
 export type ExamQuestion = { n: number; kind: "word" | "tail"; parts: ExamPart[]; answer: string; options: Option[] };
-export const EXAM_SIZE = 5;
+export const EXAM_SIZE = 3;
 export const passMark = (total: number) => Math.ceil(total * 0.6);
 
 const isWord = (token: string) => (token.match(/[\u0621-\u064A\u0671]/g) ?? []).length >= 2;

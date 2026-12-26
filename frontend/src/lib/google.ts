@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 
-// Login Google lewat Supabase Auth (PKCE). Untuk semua pengguna: email yang sudah tertaut masuk ke akunnya, email baru otomatis dibuatkan akun siswa.
+// Login Google lewat Supabase Auth (PKCE): email tertaut masuk ke akunnya, email baru dibuatkan akun siswa.
 const base = () => (process.env.SUPABASE_URL ?? "").replace(/\/+$/, "");
 export const googleConfigured = () => Boolean(base() && process.env.SUPABASE_ANON_KEY);
 

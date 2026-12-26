@@ -26,3 +26,6 @@ export const isMilestone = (completedCount: number) => completedCount > 0 && com
 // Rekaman per ayat: EveryAyah, qari Mishary Alafasy 128kbps.
 export const ayahAudioUrl = (surah: number, ayah: number) =>
   `https://everyayah.com/data/Alafasy_128kbps/${String(surah).padStart(3, "0")}${String(ayah).padStart(3, "0")}.mp3`;
+
+export const LEVEL_XP = 100;
+export const levelOf = (xp: number) => ({ level: Math.floor(xp / LEVEL_XP) + 1, into: xp % LEVEL_XP });

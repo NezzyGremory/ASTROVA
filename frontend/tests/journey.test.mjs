@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { nextStage, stageStatuses, completionCheck, isMilestone, ayahAudioUrl } from "../src/lib/journey.ts";
+import { AWARDS, awardName, trophySpec } from "../src/content/awards.ts";
 import { continueRound, missingRound, sequenceRound, sequenceCorrect, maskWords, matchRound, shuffle, practiceStage, examRound, passMark, PRACTICE_SPAN } from "../src/lib/exercises.ts";
 
 const { stages } = JSON.parse(readFileSync(new URL("../src/content/quran.json", import.meta.url), "utf8"));
@@ -96,7 +97,7 @@ test("ujian singkat: soal valid dan jawaban membentuk ayat asli", () => {
   assert.equal(passMark(3), 2);
   for (const s of stages) for (let i = 0; i < 8; i++) {
     const exam = examRound(s, stages);
-    assert.equal(exam.length, Math.min(5, s.ayahs.length));
+    assert.equal(exam.length, Math.min(3, s.ayahs.length));
     assert.equal(new Set(exam.map((q) => q.n)).size, exam.length);
     for (const q of exam) {
       const original = s.ayahs[q.n - 1].ar;
@@ -107,4 +108,12 @@ test("ujian singkat: soal valid dan jawaban membentuk ayat asli", () => {
       assert.equal(q.parts.map((p) => (p.gap ? q.answer : p.text)).join(" "), original); // ayat bisa dipulihkan persis
     }
   }
+});
+
+test("penghargaan: tiap tahap punya gelar dan piala berbeda", () => {
+  assert.equal(AWARDS.length, stages.length);
+  assert.equal(new Set(AWARDS).size, stages.length);
+  const combos = stages.map((s) => { const t = trophySpec(s.no); return `${t.tier}-${t.shape}`; });
+  assert.equal(new Set(combos).size, stages.length);
+  assert.equal(awardName(1), "Pembuka Cahaya");
 });

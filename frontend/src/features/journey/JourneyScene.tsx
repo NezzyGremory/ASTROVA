@@ -18,10 +18,10 @@ export function PixCanvas({ src, scale, className }: { src: Pix; scale: number; 
   return <canvas aria-hidden="true" className={className} height={src.canvas.height} ref={ref} style={{ width: src.w * scale, height: src.h * scale }} width={src.canvas.width} />;
 }
 
-const statusText = { completed: "Selesai", current: "Mulai di sini", locked: "Terkunci" } as const;
-const statusIcon = { completed: "check", current: "step", locked: "lock" } as const;
+const statusText = { completed: "Selesai", current: "Sekarang", locked: "Terkunci" } as const;
+const statusIcon = { completed: "check", current: "star", locked: "lock" } as const;
 
-export function JourneyScene({ stages, completed, reduced, onSelect, onArrive }: { stages: Stage[]; completed: number[]; reduced: boolean; onSelect: (no: number) => void; onArrive: (done: number) => void }) {
+export function JourneyScene({ stages, completed, reduced, onSelect, onArrive, onAway }: { stages: Stage[]; completed: number[]; reduced: boolean; onSelect: (no: number) => void; onArrive: (done: number) => void; onAway?: (away: boolean) => void }) {
   const total = stages.length, done = completed.length, statuses = stageStatuses(total, completed);
   const [layers, setLayers] = useState<SceneLayers | null>(null);
   const [scale, setScale] = useState(2);
@@ -39,7 +39,7 @@ export function JourneyScene({ stages, completed, reduced, onSelect, onArrive }:
     frames.current = buildCharacter();
     setClouds([cloudSprite(0), cloudSprite(1), cloudSprite(2)]);
     setBirds([birdSprite(0), birdSprite(1)]);
-    const fit = () => setScale(window.innerWidth < 1100 || window.innerHeight < 1000 ? 2 : 3);
+    const fit = () => setScale(window.innerWidth < 1100 || window.innerHeight < 740 ? 2 : 3);
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
@@ -47,21 +47,19 @@ export function JourneyScene({ stages, completed, reduced, onSelect, onArrive }:
 
   useEffect(() => { sim.current.scale = scale; }, [scale]);
 
-  // Paralaks: geser lapisan jauh sedikit saat menggulir.
   useEffect(() => {
     const box = scroller.current;
     if (!box || !layers) return;
     const els = Array.from(box.querySelectorAll<HTMLElement>("[data-parallax]")).map((el): [HTMLElement, number] => [el, Number(el.dataset.parallax)]);
     parallaxEls.current = els;
     let frame = 0;
-    const apply = () => { frame = 0; const sl = box.scrollLeft; for (const [el, f] of els) el.style.transform = `translate3d(${sl * (1 - f)}px,0,0)`; };
+    const apply = () => { frame = 0; const sl = box.scrollLeft; onAway?.(sl > 260); for (const [el, f] of els) el.style.transform = `translate3d(${sl * (1 - f)}px,0,0)`; };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(apply); };
     apply();
     box.addEventListener("scroll", onScroll, { passive: true });
     return () => { box.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); };
-  }, [layers, scale]);
+  }, [layers, scale, onAway]);
 
-  // Karakter: posisi, animasi sprite, dan kamera.
   useEffect(() => {
     const canvas = charRef.current, box = scroller.current;
     if (!layers || !canvas || !box || !frames.current) return;
@@ -160,10 +158,10 @@ export function JourneyScene({ stages, completed, reduced, onSelect, onArrive }:
                   disabled={status === "locked"}
                   key={stage.no}
                   onClick={() => onSelect(stage.no)}
-                  style={{ left: p.x * scale, top: (p.y - 38) * scale }}
+                  style={{ left: (p.x + 30) * scale, top: (p.y - 44) * scale }}
                   type="button"
                 >
-                  <span className="stage-marker-num"><Icon name={statusIcon[status]} size={16} />{stage.no}</span>
+                  <span aria-hidden="true" className="stage-marker-badge"><Icon name={statusIcon[status]} size={18} /></span><span className="stage-marker-num">{stage.no}</span>
                   <strong>{stage.latin}</strong>
                   <small>{statusText[status]}</small>
                 </button>

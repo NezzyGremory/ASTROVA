@@ -13,6 +13,13 @@ const paths: Record<string, ReactNode> = {
   step: <path d="M5 18h5v-5h5V8h4" />,
   star: <path d="m12 3.2 2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6 6.7 19.5l1.1-5.9L3.4 9.5l6-.8z" fill="currentColor" fillOpacity=".3" />,
   sound: <><path d="M4 10v4h4l5 4V6l-5 4z" fill="currentColor" fillOpacity=".25" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.500a8 8 0 0 1 0 11" /></>,
+  trophy: <><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor" fillOpacity=".25" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8" /></>,
+  home: <><path d="M3.5 10.8 12 3.8l8.5 7v9a1.4 1.4 0 0 1-1.4 1.4H4.9a1.4 1.4 0 0 1-1.4-1.4z" fill="currentColor" fillOpacity=".22" /><path d="M9.5 21v-6.5h5V21" /></>,
+  list: <><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fillOpacity=".22" /><path d="M8 9h8M8 13h8M8 17h5" /></>,
+  info: <><circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity=".22" /><path d="M12 11v5" /><circle cx="12" cy="7.800" r=".9" fill="currentColor" /></>,
+  gear: <><circle cx="12" cy="12" r="3" /><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800" /></>,
+  arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+  book: <><path d="M3 6q4.500-1.500 9 1 4.500-2.500 9-1v13q-4.500-1.500-9 1-4.500-2.500-9-1z" fill="currentColor" fillOpacity=".25" /><path d="M12 7v13" /></>,
   motion: <><path d="M3 12h4l2-6 4 12 2-6h6" /></>,
 };
 

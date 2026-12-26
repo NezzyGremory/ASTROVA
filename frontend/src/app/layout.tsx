@@ -4,7 +4,6 @@ import "@fontsource/amiri-quran/arabic-400.css";
 import "./globals.css";
 import "./ayaluna.css";
 import "./theme.css";
-import { Scenery } from "@/components/Scenery";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 
 export const metadata: Metadata = {
@@ -14,13 +13,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#dca760",
+  themeColor: "#e9defc",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id">
-      <body><Scenery /><ServiceWorkerRegistration />{children}</body>
+      <body><ServiceWorkerRegistration />{children}</body>
     </html>
   );
 }

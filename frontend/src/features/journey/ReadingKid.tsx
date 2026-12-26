@@ -1,5 +1,4 @@
-// Ilustrasi anak berhijab duduk membaca mushaf: bergoyang pelan, mulut bergerak, mata berkedip, halaman berbalik, cahaya dan kilau naik.
-// Halaman hanya berisi hiasan garis; tidak ada teks Al-Qur'an yang digambar.
+// Anak berhijab membaca mushaf, dengan animasi pelan. Halaman hanya hiasan garis, tanpa teks Al-Qur'an.
 const PAGE_LINES = [212, 220, 228, 236];
 
 function Page({ side }: { side: "l" | "r" }) {
@@ -27,12 +26,10 @@ export function ReadingKid() {
         <path d="M128 182q-6 22-8 44" fill="none" stroke="#7cc2ee" strokeLinecap="round" strokeWidth="5" />
         <path d="M118 150q-14 30-16 46q58 26 116 0q-2-16-16-46z" fill="#e98a9a" stroke="#4a2a1e" strokeLinejoin="round" strokeWidth="2.4" />
         <path d="M122 160q-6 14-8 26" fill="none" stroke="#f6b6c1" strokeLinecap="round" strokeWidth="4" />
-        {/* mushaf */}
         <polygon fill="#5a3825" points="98,204 160,196 222,204 222,258 160,252 98,258" stroke="#4a2a1e" strokeLinejoin="round" strokeWidth="2.4" />
         <Page side="l" /><Page side="r" />
         <g className="rk-flip"><Page side="r" /></g>
         <line stroke="#b9945a" strokeWidth="2" x1="160" x2="160" y1="198" y2="250" />
-        {/* lengan dan tangan */}
         <path d="M130 184q-24 20-16 50" fill="none" stroke="#4a2a1e" strokeLinecap="round" strokeWidth="19" />
         <path d="M130 184q-24 20-16 50" fill="none" stroke="#4aa3df" strokeLinecap="round" strokeWidth="15" />
         <path d="M190 184q24 20 16 50" fill="none" stroke="#4a2a1e" strokeLinecap="round" strokeWidth="19" />

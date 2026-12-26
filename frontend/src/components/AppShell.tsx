@@ -4,10 +4,15 @@ import { FormEvent, useEffect, useState } from "react";
 import { Brand, LogoMark } from "@/components/Brand";
 import { StudentNav, StudentSection } from "@/components/StudentNav";
 import { AUDIO_CREDIT, STAGES, TEXT_CREDIT } from "@/content/stages";
+import { Collection } from "@/features/journey/Collection";
 import { JourneyScreen } from "@/features/journey/JourneyScreen";
 import { ScenePreview } from "@/features/journey/ScenePreview";
 import { Ambient } from "@/features/journey/Ambient";
+import { Icon } from "@/features/journey/icons";
+import { Owl } from "@/features/journey/Owl";
 import { ReadingKid } from "@/features/journey/ReadingKid";
+import { useReducedMotion } from "@/features/journey/prefs";
+import { levelOf } from "@/lib/journey";
 import { StageArt } from "@/features/journey/StageArt";
 import { ApiError, changePassword, currentUser, login, logout, registerStudent } from "@/services/api";
 import type { User } from "@/types/api";
@@ -19,10 +24,12 @@ function messageFor(error: unknown) {
   return "Ada kendala saat menghubungi layanan. Coba lagi.";
 }
 
+const AUTHOR = { name: "Nezzy", url: "https://github.com/NezzyGremory/ASTROVA" };
+
 function AboutView() {
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><h1>Tentang AYALUNA</h1><p className="muted-copy">A Little Journey Through the Qur'an</p></div></div>
+      <div className="page-title-row"><div><h1>Tentang AYALUNA</h1><p className="muted-copy">A Little Journey Through the Qur&apos;an</p></div></div>
       <section className="about-panel">
         <h2>Cara belajar</h2>
         <p>Dengarkan bacaannya, ulangi, baca teksnya, lalu latihan mengingat. Setiap tahap yang selesai membawa karakter satu langkah lebih dekat ke rumah pohon.</p>
@@ -31,6 +38,39 @@ function AboutView() {
         <h2>Sumber</h2>
         <p>{TEXT_CREDIT}</p>
         <p>{AUDIO_CREDIT}.</p>
+      </section>
+      <section className="about-panel author-card">
+        <span aria-hidden="true" className="author-avatar">{AUTHOR.name.slice(0, 1)}</span>
+        <div>
+          <h2>Pembuat</h2>
+          <p><strong>{AUTHOR.name}</strong>: perancang dan pengembang AYALUNA.</p>
+          <p><a className="text-link" href={AUTHOR.url} rel="noreferrer" target="_blank">Lihat proyek di GitHub</a></p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SettingsView({ user, busy, onLogout }: { user: User; busy: boolean; onLogout: () => void }) {
+  const [reduced, setReduced] = useReducedMotion();
+  return (
+    <div className="page-stack">
+      <div className="page-title-row"><div><h1>Pengaturan</h1><p className="muted-copy">Atur tampilan dan akunmu.</p></div></div>
+      <section className="about-panel settings-card">
+        <h2>Akun</h2>
+        <p>Masuk sebagai <strong>{user.nickname}</strong>.</p>
+        <div className="button-row">
+          <a className="secondary-button" href="/api/v1/auth/google/start?mode=link">Hubungkan Google</a>
+          <button className="secondary-button" disabled={busy} onClick={onLogout} type="button">Keluar</button>
+        </div>
+      </section>
+      <section className="about-panel settings-card">
+        <h2>Tampilan</h2>
+        <label className="switch-row"><input checked={reduced} onChange={(event) => setReduced(event.target.checked)} type="checkbox" />Kurangi gerak (awan, burung, dan animasi dimatikan)</label>
+      </section>
+      <section className="about-panel settings-card">
+        <h2>Keamanan</h2>
+        <ChangePasswordPanel />
       </section>
     </div>
   );
@@ -177,20 +217,29 @@ function ChangePasswordPanel() {
   );
 }
 
-function AppHeader({ user, onLogout, busy }: { user: User; onLogout: () => void; busy: boolean }) {
+function AppHeader({ user, xp, onLogout, busy }: { user: User; xp: number | null; onLogout: () => void; busy: boolean }) {
   // Hasil Google (ok/baru/terhubung) tidak perlu spanduk; cukup bersihkan alamatnya.
   useEffect(() => { if (new URLSearchParams(window.location.search).get("google")) window.history.replaceState(null, "", window.location.pathname); }, []);
+  const lv = levelOf(xp ?? 0);
   return (
     <header className="app-header">
-      <Brand />
-      <details className="account-dd">
-        <summary aria-label="Menu akun"><span className="account-avatar" aria-hidden="true">{user.nickname.slice(0, 1).toUpperCase()}</span><span className="account-name">{user.nickname}</span></summary>
-        <div className="account-pop">
-          <ChangePasswordPanel />
-          <a className="menu-item" href="/api/v1/auth/google/start?mode=link">Hubungkan Google</a>
-          <button className="menu-item" disabled={busy} onClick={onLogout} type="button">Keluar</button>
-        </div>
-      </details>
+      <div className="brand-lockup"><span className="brand-wordmark"><strong>AYALUNA</strong><small>Satu Ayat, Satu Langkah, Menuju Hafalan Terbaik</small></span></div>
+      <div className="header-right">
+        {xp !== null && (
+          <p className="xp-pill" aria-label={`Level ${lv.level}, ${lv.into} dari 100 XP`}>
+            <Icon name="star" size={26} /><strong>Lv. {lv.level}</strong>
+            <span className="xp-bar" aria-hidden="true"><i style={{ width: `${lv.into}%` }} /></span><small>{lv.into} / 100 XP</small>
+          </p>
+        )}
+        <details className="account-dd">
+          <summary aria-label="Menu akun"><span className="account-avatar" aria-hidden="true">{user.nickname.slice(0, 1).toUpperCase()}</span><span className="account-name">{user.nickname}</span></summary>
+          <div className="account-pop">
+            <ChangePasswordPanel />
+            <a className="menu-item" href="/api/v1/auth/google/start?mode=link">Hubungkan Google</a>
+            <button className="menu-item" disabled={busy} onClick={onLogout} type="button">Keluar</button>
+          </div>
+        </details>
+      </div>
     </header>
   );
 }
@@ -200,6 +249,7 @@ export function AppShell() {
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [xp, setXp] = useState<number | null>(null);
 
   async function openLogin() {
     setError("");
@@ -254,18 +304,27 @@ export function AppShell() {
   if (screen === "welcome") return <Welcome onLogin={() => void openLogin()} />;
   if (screen === "login") return <LoginForm busy={busy} error={error} onBack={() => { setScreen("welcome"); setError(""); }} onRegister={(nickname, password, confirmation) => void handleRegister(nickname, password, confirmation)} onSubmit={(nickname, password) => void handleLogin(nickname, password)} />;
 
-  const section: StudentSection = screen === "about" ? "about" : "home";
+  const section: StudentSection = screen;
+  const nav = (className = "") => <StudentNav active={section} className={className} onSelect={setScreen} />;
   return (
     <div className="workspace-shell">
-      {user && <AppHeader busy={busy} onLogout={() => void handleLogout()} user={user} />}
-      <div className="student-layout">
-        <StudentNav active={section} onSelect={setScreen} />
-        <main className="workspace-content" data-tone={section === "home" ? "pink" : "purple"} id="main-content" tabIndex={-1}>
-          {section === "home" && user && <JourneyScreen nickname={user.nickname} />}
-          {section === "about" && <AboutView />}
-        </main>
+      <div className={`student-layout${section === "home" ? " is-home" : ""}`}>
+        <aside className="side-col">
+          <div className="side-logo"><LogoMark size={72} /></div>
+          {nav()}
+          <div className="side-owl"><Owl /><p>Ayo lanjut belajar, semangat terus!</p></div>
+        </aside>
+        <div className="main-col">
+          {user && <AppHeader busy={busy} onLogout={() => void handleLogout()} user={user} xp={xp} />}
+          <main className="workspace-content" id="main-content" tabIndex={-1}>
+            {(section === "home" || section === "surah") && user && <JourneyScreen key={section} nickname={user.nickname} onXp={setXp} view={section} />}
+            {section === "collection" && user && <Collection nickname={user.nickname} onXp={setXp} />}
+            {section === "settings" && user && <SettingsView busy={busy} onLogout={() => void handleLogout()} user={user} />}
+            {section === "about" && <AboutView />}
+          </main>
+        </div>
       </div>
-      <StudentNav active={section} className="student-nav-mobile" onSelect={setScreen} />
+      {nav("student-nav-mobile")}
     </div>
   );
 }

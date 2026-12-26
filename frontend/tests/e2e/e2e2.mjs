@@ -12,7 +12,7 @@ try {
   await waitFor("!!document.querySelector('.journey-world')", "perjalanan tampil");
   await sleep(1200); await shot("10-nine-done");
   await must(await ev("document.querySelectorAll('.stage-marker.is-completed').length") === 37, "37 tahap selesai");
-  await must(await ev("document.body.innerText.includes('740 XP')"), "XP 740");
+  await must(await ev("document.body.innerText.includes('Lv. 8') && document.body.innerText.includes('40 / 100 XP')"), "XP 740 (Lv. 8, 40 / 100 XP)");
   await solveStage(38);
   await sleep(2500); await shot("11-walking-to-door");
   await waitFor("!!document.querySelector('.celebration')", "perayaan akhir muncul", 80);
@@ -20,6 +20,7 @@ try {
   await must(await ev("document.querySelector('#celebrate-title').textContent") === `SELAMAT, KAMU HEBAT, ${nick.toUpperCase()}!`, "pesan: SELAMAT, KAMU HEBAT, [NAMA]!");
   await clickText(".celebration button", "Lihat perjalananku"); await sleep(600);
   await shot("13-finished");
+  await must(await ev("document.querySelector('.journey-scroll').scrollLeft > 1000"), "kamera mengikuti karakter ke rumah pohon");
   await must(await ev("document.querySelectorAll('.stage-marker.is-completed').length") === 38 && await ev("document.body.innerText.includes('38 dari 38')"), "semua 38 tahap selesai");
   // tahap lebih dari 10 / ulang selesai tidak menambah XP
   const again = await ev(`fetch('/api/v1/journey/complete',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({stage:38})}).then(r=>r.json())`);

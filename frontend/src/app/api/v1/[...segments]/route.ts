@@ -160,9 +160,9 @@ async function googleCallback(request: NextRequest) {
 const STAGE_TOTAL = quran.stages.length;
 
 async function journeyState(userId: number) {
-  const rows = await all<{ stage_no: number }>("SELECT stage_no FROM stage_progress WHERE user_id = ? ORDER BY stage_no", userId);
+  const rows = await all<{ stage_no: number; completed_at: string }>("SELECT stage_no, completed_at FROM stage_progress WHERE user_id = ? ORDER BY stage_no", userId);
   const xp = await one<{ xp: number }>("SELECT COALESCE(SUM(amount), 0) AS xp FROM xp_transactions WHERE user_id = ?", userId);
-  return { completed: rows.map((row) => Number(row.stage_no)), xp: Number(xp?.xp ?? 0) };
+  return { completed: rows.map((row) => Number(row.stage_no)), xp: Number(xp?.xp ?? 0), dates: Object.fromEntries(rows.map((row) => [Number(row.stage_no), String(row.completed_at)])) };
 }
 
 async function completeStage(userId: number, input: Record<string, unknown> | null) {

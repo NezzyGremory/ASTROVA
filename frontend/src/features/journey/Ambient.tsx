@@ -1,4 +1,4 @@
-// Latar bergerak: bintang berkelip, titik cahaya naik, bulan sabit melayang, awan lewat. Posisi tetap (tanpa acak) agar server dan klien sama.
+// Latar bergerak (bintang, titik cahaya, bulan, awan) dengan posisi tetap agar server dan klien sama.
 const at = (i: number, a: number, b: number) => ((i * a + b) % 97) + 1;
 
 export function Ambient({ tone = "warm" }: { tone?: "warm" | "light" }) {

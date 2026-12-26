@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Belajar menghafal surat pendek: satu ayat, satu langkah.",
     start_url: "/",
     display: "standalone",
-    background_color: "#dca760",
-    theme_color: "#8c4f3d",
+    background_color: "#e9defc",
+    theme_color: "#7c4dcc",
     icons: [
       { src: "/ayaluna-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/ayaluna-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },

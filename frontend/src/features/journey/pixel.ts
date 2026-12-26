@@ -1,19 +1,19 @@
-// Kanvas vektor 2D bersama: palet hangat tetap, bentuk halus (bukan piksel), terang dari kiri atas.
-// Detail dibuat dari lapisan bentuk (bayangan, sorot, kontur), tanpa gradient.
+// Kanvas ilustrasi vektor 2D bersama: palet tetap, bentuk halus, terang dari kiri atas.
+// Detail dibuat dari lapisan bentuk (bayangan, sorot, tepi sewarna), tanpa gradient dan tanpa garis hitam.
 export const C = {
   outline: "#4a2a1e", ink: "#2e1c14", outlineGreen: "#245c3c",
   sky: ["#78c2ee", "#8fcff3", "#a9dbf6", "#c2e6f8", "#dcf1fa"],
   sun: "#ffe38a", sunHi: "#fff4c2",
   cloud: "#ffffff", cloudShade: "#dcefff", cloudDark: "#bddcf2",
-  mtn: "#d9b99d", mtnShade: "#bf9a7f", snow: "#fff6ea",
+  mtn: "#8f9fd8", mtnShade: "#6f7fc0", snow: "#f4f0ff",
   hillFar: "#a8d8b8", hillFarHi: "#c3e6cc", hillMid: "#72bb8c", hillMidHi: "#8fcd9f", hillMidDark: "#5aa376",
   forest: "#3f9a63", forestDark: "#2f7a4f", forestHi: "#5fb977",
-  grass: "#6cc06a", grassHi: "#92d97f", grassDark: "#3f9a56", soil: "#8f5d3d", soilMid: "#744a31", soilDark: "#52352a",
+  grass: "#6cc06a", grassHi: "#92d97f", grassDark: "#3f9a56", soil: "#8a6350", soilMid: "#6e4d3d", soilDark: "#4f372d",
   woodHi: "#f0c08a", wood: "#d19660", woodMid: "#b9794a", woodDark: "#8a5634", woodDeep: "#5a3825",
   leaf: "#4aa86a", leafMid: "#2f8a55", leafDark: "#1f6b46", leafHi: "#7bd08a", leafPale: "#b5ecb0",
-  roof: "#c2674a", roofDark: "#8c3f2c", roofHi: "#e58f6e",
+  roof: "#7c4dcc", roofDark: "#4b2a99", roofHi: "#a07de6",
   glow: "#ffd98a", glowHi: "#fff0c0", warm: "#ffe9a8",
-  stone: "#b9b2a8", stoneDark: "#8d857a", stoneHi: "#dcd6cc",
+  stone: "#c4b8ad", stoneDark: "#8f8179", stoneHi: "#e6ddd3",
   flower: ["#ff8fb8", "#ffd93d", "#ffffff", "#ff9f5a"],
 };
 
@@ -30,10 +30,19 @@ export function rng(seed: number) {
 
 type Pt = [number, number];
 
+// Warna gelap sewarna isi: pengganti garis hitam agar tepi tetap jelas tanpa kontur hitam.
+export function shade(color: string, f = 0.64): string {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color);
+  if (!m) return "#5a4a6a";
+  const h = m[1].length === 3 ? m[1].replace(/./g, (d) => d + d) : m[1];
+  const ch = [0, 2, 4].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0"));
+  return `#${ch[0]}${ch[1]}${Math.round(parseInt(ch[2], 16) * 1.06 > 255 ? 255 : parseInt(ch[2], 16) * 1.06).toString(16).padStart(2, "0")}`;
+}
+const SOFT = new Set([C.outline, C.ink, C.outlineGreen]);
+
 export class Pix {
   readonly canvas: HTMLCanvasElement;
   readonly ctx: CanvasRenderingContext2D;
-  // w,h: ukuran logis (dipakai geometri dunia); k: kepadatan piksel kanvas supaya tepi bentuk tetap halus.
   constructor(readonly w: number, readonly h: number, readonly k = 2) {
     this.canvas = document.createElement("canvas");
     this.canvas.width = Math.round(w * k);
@@ -47,16 +56,16 @@ export class Pix {
   r(x: number, y: number, w: number, h: number, color: string) { this.ctx.fillStyle = color; this.ctx.fillRect(x, y, w, h); }
   rr(x: number, y: number, w: number, h: number, rad: number, color: string, stroke?: string, lw = 0.8) {
     const c = this.ctx; c.beginPath(); c.roundRect(x, y, w, h, rad); c.fillStyle = color; c.fill();
-    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+    if (stroke) { c.strokeStyle = SOFT.has(stroke) ? shade(color) : stroke; c.lineWidth = lw; c.stroke(); }
   }
   disc(cx: number, cy: number, r: number, color: string, stroke?: string, lw = 0.8) { this.oval(cx, cy, r, r, color, 0, stroke, lw); }
   oval(cx: number, cy: number, rx: number, ry: number, color: string, rot = 0, stroke?: string, lw = 0.8) {
     const c = this.ctx; c.beginPath(); c.ellipse(cx, cy, Math.max(0.01, rx), Math.max(0.01, ry), rot, 0, Math.PI * 2); c.fillStyle = color; c.fill();
-    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+    if (stroke) { c.strokeStyle = SOFT.has(stroke) ? shade(color) : stroke; c.lineWidth = lw; c.stroke(); }
   }
   poly(points: Pt[], color: string, stroke?: string, lw = 0.8) {
     const c = this.ctx; c.beginPath(); points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = color; c.fill();
-    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+    if (stroke) { c.strokeStyle = SOFT.has(stroke) ? shade(color) : stroke; c.lineWidth = lw; c.stroke(); }
   }
   line(x0: number, y0: number, x1: number, y1: number, color: string, lw = 1) {
     const c = this.ctx; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = color; c.lineWidth = lw; c.stroke();
